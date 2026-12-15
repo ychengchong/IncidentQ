@@ -1,0 +1,44 @@
+# Python and local tooling
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage*
+htmlcov/
+build/
+dist/
+node_modules/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Credentials and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.sqlite*
+*.db
+
+# Datasets, private labels and training outputs
+/data/
+/artifacts/
+/private/
+/checkpoints/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
