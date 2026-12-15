@@ -7,7 +7,7 @@ IncidentIQ is a proposed, local simulation of that problem. **PyTorch identifies
 
 [Technical specification](TECH_SPEC.md) · [Benchmark design](TECH_SPEC.md#evaluation) · [Build milestones](TECH_SPEC.md#delivery-plan)
 
-> **Starter repository.** Dependency installation, environment checks and repository tests are available. Training, the simulator, the agent and the demo below are planned. No trained weights or benchmark results are included.
+> **Milestone 1 complete.** The [decision brief](docs/DECISION.md) and [dataset audit](docs/DATA_AUDIT.md) cover the first five-class experiment. Grouped manifests and a training contact sheet can be regenerated locally. Training, the simulator, the agent and the demo below are planned.
 
 ## Quick start
 
@@ -49,7 +49,16 @@ uv run --no-sync python -m incidentiq.check all
 | [tests/test_setup.py](tests/test_setup.py) | Tests for profile names, Python version and local Markdown links |
 | [uv.lock](uv.lock) | Resolved dependencies for all Python profiles |
 
-**First development task.** Download ElectroCom61 v2 to `data/raw/electrocom61-v2/`, inspect the annotations and generate an image manifest. Check group leakage before training. The [build plan](TECH_SPEC.md#delivery-plan) lists the next deliverable after each milestone.
+## Reproduce milestone 1
+
+Use **Download All** on [ElectroCom61 v2](https://data.mendeley.com/datasets/6scy6h8sjz/2). Save the unopened archive as `data/raw/electrocom61-v2/source.zip`. With the vision profile installed, run the audit and inspect `data/processed/electrocom61-v2/pairs.jpg` before generating splits.
+
+```bash
+python -m uv run --no-sync python -m incidentiq.vision.manifest
+python -m uv run --no-sync python -m incidentiq.vision.split
+```
+
+The output directory contains the audit, three CSV manifests, split counts and hashes, and `contact.jpg`. Keep these files local. For [milestone 2](TECH_SPEC.md#delivery-plan), use only rows with `pilot=1` from the training and validation manifests during development. Reserve the test manifest for final evaluation.
 
 ## The one-minute demo
 
