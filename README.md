@@ -7,7 +7,9 @@ IncidentIQ is a proposed, local simulation of that problem. **PyTorch identifies
 
 [Technical specification](TECH_SPEC.md) · [Benchmark design](TECH_SPEC.md#evaluation) · [Build milestones](TECH_SPEC.md#delivery-plan)
 
-> **Milestone 1 complete.** The [decision brief](docs/DECISION.md) and [dataset audit](docs/DATA_AUDIT.md) cover the first five-class experiment. Grouped manifests and a training contact sheet can be regenerated locally. Training, the simulator, the agent and the demo below are planned.
+> **Milestone 3 complete.** [Run the local shift demo](#run-the-local-shift-demo) to compare three six-minute replays. Both blur and a higher threshold sent 32 of 720 inspections to review in the recorded pilot. Click a window to inspect the rule diagnosis and paired crops. Anomaly benchmarking, the investigation agent and approved recovery are planned.
+>
+> [Decision brief](docs/DECISION.md) · [Dataset audit](docs/DATA_AUDIT.md) · [Five-class model card](docs/MODEL_CARD.md) · [Demo notes](docs/REPLAY.md)
 
 ## Quick start
 
@@ -60,7 +62,42 @@ python -m uv run --no-sync python -m incidentiq.vision.split
 
 The output directory contains the audit, three CSV manifests, split counts and hashes, and `contact.jpg`. Keep these files local. For [milestone 2](TECH_SPEC.md#delivery-plan), use only rows with `pilot=1` from the training and validation manifests during development. Reserve the test manifest for final evaluation.
 
-## The one-minute demo
+## Reproduce milestone 2
+
+Use the vision environment and the manifests above. The following Windows PowerShell commands download the initial weights once, train the three models, then select the checkpoint and thresholds using validation data. Rerunning these steps replaces the local run files.
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/vision | Out-Null
+curl.exe -fsSL https://download.pytorch.org/models/resnet18-f37072fd.pth -o artifacts/vision/resnet18-f37072fd.pth
+.venv/Scripts/python.exe -m incidentiq.vision.train
+.venv/Scripts/python.exe -m incidentiq.vision.calibrate
+```
+
+After freezing the policy, run the held-out comparison once. Keep its results out of development decisions.
+
+```powershell
+.venv/Scripts/python.exe -m incidentiq.evaluation.vision
+```
+
+Find the checkpoints, training history, routing policy, test metrics and failure gallery in `artifacts/vision/`. These stay local. For milestone 3, load `Classifier.selected()` from `incidentiq.vision.predict` once and call `predict(image)` on each PIL component crop.
+
+## Run the local shift demo
+
+Use the milestone 1 manifests and milestone 2 checkpoints and policy. With PostgreSQL binaries and Node.js installed, run these commands from the repository root in Windows PowerShell. The database helper creates a separate loopback cluster under the ignored `artifacts/postgres/` directory.
+
+```powershell
+python -m uv sync --locked --extra vision --extra api --inexact
+.venv/Scripts/python.exe -m incidentiq.storage.local start
+.venv/Scripts/python.exe -m incidentiq.simulator.capture
+.venv/Scripts/python.exe -m incidentiq.simulator.build
+npm.cmd --prefix web ci
+npm.cmd --prefix web run build
+.venv/Scripts/python.exe -m uvicorn incidentiq.api.app:app --host 127.0.0.1 --port 8061
+```
+
+Open [SQL replay](http://127.0.0.1:8061/) or [offline replay](http://127.0.0.1:8061/replay). Choose **Image blur**, click **View evidence**, then compare **Threshold change**. Use the timeline to change the ten-second window. The offline page loads a local export without API calls to the database or model. See [demo notes](docs/REPLAY.md) for restart, shutdown and verification.
+
+## Planned one-minute walkthrough
 
 | Time | What the reviewer does | What to look for |
 |---|---|---|

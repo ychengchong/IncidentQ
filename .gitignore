@@ -30,6 +30,9 @@ Thumbs.db
 # Datasets, private labels and training outputs
 /data/
 /artifacts/
+/web/public/replay.json
+/web/test-results/
+/web/playwright-report/
 /private/
 /checkpoints/
 *.zip

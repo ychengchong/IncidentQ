@@ -49,26 +49,18 @@ The setup check uses random weights. A later training run using pretrained ResNe
 
 No environment file is needed for these checks. When implementing services, copy `.env.example` to `.env` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in Bash. These are proposed configuration names. Keep secrets on the server. Require explicit live mode and a positive cost limit for paid calls.
 
-## Install later
+## External software
 
 | Milestone | External software | Purpose |
 |---|---|---|
 | 3 | Node.js 24 LTS, npm, React and TypeScript via Vite | Web client |
-| 3 | Docker Desktop with Compose, PostgreSQL | Local database and service containers |
+| 3 | PostgreSQL 18 binaries | Isolated local replay database |
+| 7 | Docker Desktop with Compose | Service containers |
 | 4 | OpenTelemetry Collector, Prometheus, Grafana | Telemetry collection and service dashboards |
 | 5 | PostgreSQL pgvector extension and Langfuse or equivalent | Retrieval and model-call inspection |
 | 7 | kind and kubectl | Local Kubernetes smoke test |
 
-Python client packages do not install the corresponding servers. Version and pin service images when creating Compose files. The starter contains no web client or container deployment yet. Once milestone 3 starts, scaffold the client once from the project root if `web/` does not exist.
-
-```bash
-npm create vite@latest web -- --template react-ts
-cd web
-npm install
-npm run dev
-```
-
-Commit `web/package-lock.json` with the web code. Subsequent clean installs use `npm ci` inside `web/`.
+Python client packages do not install the corresponding servers. Follow the [milestone 3 setup](../README.md#run-the-local-shift-demo) for the React client and local PostgreSQL cluster. The helper checks PATH and then `PG_BIN`, which defaults to the PostgreSQL 18 bin directory on Windows. Keep the lockfile in `web/` with the client code.
 
 ## Troubleshooting
 
