@@ -1,4 +1,4 @@
-# IncidentIQ five-class component classifier
+# IncidentQ five-class component classifier
 
 **Decision.** Use `tuned-d24c3925841d` in the simulator. It had the best validation macro-F1 by 0.003 over the frozen backbone. That small difference does not establish superiority across capture sessions. The model assumes a single annotated crop from one of five classes. It cannot detect defects, identify unknown classes reliably or approve a product.
 

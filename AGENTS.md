@@ -1,4 +1,4 @@
-# Working on IncidentIQ
+# Working on IncidentQ
 
 Read [README.md](README.md), then the relevant [technical specification](TECH_SPEC.md) section. Check the repository before assuming a milestone exists. This file guides coding assistants. Runtime investigator prompts belong in the investigation module.
 

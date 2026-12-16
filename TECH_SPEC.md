@@ -1,4 +1,4 @@
-# IncidentIQ technical specification
+# IncidentQ technical specification
 
 **Version 2.2 · Proposed personal project · Yi Cheng**
 

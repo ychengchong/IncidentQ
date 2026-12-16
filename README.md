@@ -1,9 +1,9 @@
-# IncidentIQ
+# IncidentQ
 ## Why did the inspection queue spike?
 
 A factory inspection station sends a photo of each electronic component to a classifier. Suddenly, more items need manual review. The camera could be out of focus, the model server could be timing out, or an update could have changed the decision threshold. Each fault produces a similar queue and calls for a different response.
 
-IncidentIQ is a proposed, local simulation of that problem. **PyTorch identifies the component. LangGraph investigates the service. A human approves any simulated change.**
+IncidentQ is a proposed, local simulation of that problem. **PyTorch identifies the component. LangGraph investigates the service. A human approves any simulated change.**
 
 [Technical specification](TECH_SPEC.md) · [Benchmark design](TECH_SPEC.md#evaluation) · [Build milestones](TECH_SPEC.md#delivery-plan)
 
