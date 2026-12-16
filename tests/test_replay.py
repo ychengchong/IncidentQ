@@ -2,6 +2,8 @@
 
 from typing import Any
 
+import pytest
+
 from incidentiq.detection.rules import diagnose
 from incidentiq.simulator.shifts import generate
 
@@ -34,7 +36,12 @@ def test_deterministic_matched_shifts() -> None:
     start = schedule[0]["onset"] * 2
     for run, title in zip(
         runs,
-        ["Normal operation", "Image blur likely", "Threshold increased"],
+        [
+            "Normal operation",
+            "Image blur likely",
+            "Threshold increased",
+            "Inference timeout",
+        ],
         strict=True,
     ):
         rows = run["rows"]
@@ -65,3 +72,28 @@ def test_missing_and_conflicting_signals() -> None:
     for row in selected:
         row.update(score=0.2, threshold=0.9, config=2)
     assert diagnose(selected, baseline)["title"] == "Inconclusive"
+
+
+def test_telemetry_matches_timeouts_and_cutoff() -> None:
+    pytest.importorskip("opentelemetry.sdk")
+    pytest.importorskip("psycopg")
+    from incidentiq.observability.capture import records
+
+    _, runs, _ = generate(fixture())
+    run = runs[3]
+    run["cutoff"] = run["rows"][480]["ts"]
+    events = records(run)
+    requests = [e for e in events if e["kind"] == "request"]
+    assert len(requests) == 480
+    errors = [e for e in requests if e["log"]["level"] == "ERROR"]
+    expected = [r for r in run["rows"][:480] if r["status"] == "timeout"]
+    assert expected and [r["trace_id"] for r in expected] == [
+        e["trace_id"] for e in errors
+    ]
+    assert all(r["score"] is None and r["prediction"] is None for r in expected)
+    assert all(
+        e["span"]["status"] == "ERROR"
+        and e["span"]["end_ns"] - e["span"]["start_ns"] == 150_000_000
+        for e in errors
+    )
+    assert not any("scheduled" in str(e) or "onset" in str(e) for e in events)

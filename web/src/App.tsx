@@ -7,6 +7,7 @@ import {
   ScanLine,
   ScanEye,
   Clock3,
+  TimerOff,
   SlidersHorizontal,
   Layers,
   Camera,
@@ -25,9 +26,10 @@ type Trace = {
   ts: string
   crop: string
   reference: string
-  score: number
+  score: number | null
   route: string
-  prediction: string
+  prediction: string | null
+  status: string
   latency_ms: number
   sharpness: number
   reference_sharpness: number
@@ -44,6 +46,7 @@ type Slice = {
   diagnosis: { title: string; reason: string; next: string; ref: string | null }
 }
 type Run = {
+  alerts: number[]
   id: string
   start_at: string
   model: string
@@ -52,7 +55,7 @@ type Run = {
 }
 type Images = Record<string, string>
 type Data = { runs: Run[]; images: Images }
-const modes = ['Clean', 'Image blur', 'Threshold change']
+const modes = ['Clean', 'Image blur', 'Threshold change', 'Timeout']
 const offline =
   location.pathname === '/replay' || new URLSearchParams(location.search).has('offline')
 const time = (n: number) =>
@@ -74,7 +77,7 @@ async function load(): Promise<Data> {
     new URLSearchParams(location.search).get('batch') || ids[0]?.id.slice(0, -1)
   if (!first) throw Error('No shifts')
   const runs = await Promise.all(
-    [1, 2, 3].map((i) => get('/v1/incidents/' + encodeURIComponent(first + i))),
+    [1, 2, 3, 4].map((i) => get('/v1/incidents/' + encodeURIComponent(first + i))),
   )
   return { runs, images: Object.assign({}, ...runs.map((r) => r.images)) }
 }
@@ -209,11 +212,11 @@ function Evidence({
       </div>
       <dl>
         {Object.entries({
-          'Model prediction': label(row.prediction),
-          Confidence: pct(row.score, 3),
+          'Model prediction': row.prediction ? label(row.prediction) : 'No prediction',
+          Confidence: row.score === null ? 'Unavailable' : pct(row.score, 3),
           'Active cutoff': pct(row.threshold, 3) + ' · v' + row.config,
           Route: row.route,
-          'Recorded latency': row.latency_ms.toFixed(2) + ' ms',
+          [row.status === 'timeout' ? 'Simulated delay' : 'Recorded latency']: row.latency_ms.toFixed(2) + ' ms',
           'Time (UTC)': row.ts.slice(11, 23).split('+')[0],
         }).map(([k, v]) => (
           <div key={k}>
@@ -223,8 +226,9 @@ function Evidence({
         ))}
       </dl>
       <p>
-        Paired crops from the same source. The prediction is a model output.
-        Ground truth is withheld.
+        {row.status === 'timeout'
+          ? 'The request exceeded the 100 ms deadline and went to manual review.'
+          : 'Paired crops from the same source. The prediction is a model output. Ground truth is withheld.'}
       </p>
     </dialog>
   )
@@ -288,7 +292,7 @@ function Dashboard({ runs, images }: Data) {
             </p>
           </div>
           <div className="modes">
-            {[Activity, Camera, SlidersHorizontal].map((Icon, i) => (
+            {[Activity, Camera, SlidersHorizontal, TimerOff].map((Icon, i) => (
               <button
                 key={i}
                 aria-pressed={mode === i}
@@ -313,7 +317,7 @@ function Dashboard({ runs, images }: Data) {
               run.windows.reduce((sum, w) => sum + w.reviews, 0),
             ],
             [ChartNoAxesCombined, 'Review rate', pct(stats.rate, 2)],
-            [Clock3, 'P95 latency', stats.p95_ms.toFixed(1) + ' ms'],
+            [Clock3, 'P95 successful latency', stats.p95_ms.toFixed(1) + ' ms'],
           ].map(([Icon, title, value]) => {
             const Glyph = Icon as typeof Focus
             return (
@@ -370,7 +374,11 @@ function Dashboard({ runs, images }: Data) {
           <aside className="panel">
             <div className="heading">
               <h2>Rule diagnosis</h2>
-              <span className="subtle">Read only</span>
+              <span className="subtle">
+                {run.alerts.some((t) => t <= (index + 1) * 10)
+                  ? 'First alert ' + time(run.alerts[0])
+                  : 'No alert yet'}
+              </span>
             </div>
             <h3>
               <i className={d.title === 'Normal operation' ? 'good' : ''} />
@@ -429,11 +437,11 @@ function Dashboard({ runs, images }: Data) {
                     <td>
                       <button>
                         <img src={source(images[r.crop])} alt="" />
-                        {label(r.prediction)}
+                        {r.prediction ? label(r.prediction) : 'Timeout'}
                       </button>
                     </td>
                     <td>{r.trace_id}</td>
-                    <td>{pct(r.score, 2)}</td>
+                    <td>{r.score === null ? 'Unavailable' : pct(r.score, 2)}</td>
                     <td>{pct(r.threshold, 2)}</td>
                     <td>{r.latency_ms.toFixed(1)} ms</td>
                     <td>

@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from starlette.concurrency import run_in_threadpool
@@ -15,6 +15,39 @@ from incidentiq.vision.predict import Classifier, Prediction
 
 app = FastAPI(title="IncidentIQ", docs_url=None, redoc_url=None)
 WEB = Path("web/dist")
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    from prometheus_client import (
+        CONTENT_TYPE_LATEST,
+        CollectorRegistry,
+        Gauge,
+        generate_latest,
+    )
+
+    registry = CollectorRegistry()
+    metrics = {
+        name: Gauge("incidentiq_replay_" + name, help_text, ["run"], registry=registry)
+        for name, help_text in {
+            "requests": "Number of recorded requests",
+            "timeouts": "Requests exceeding the deadline",
+            "reviews": "Inspections routed to review",
+            "peak_backlog": "Peak recorded queue depth",
+            "missing": "Successful requests missing a score or timing",
+            "p95_seconds": "Successful inference p95 latency",
+        }.items()
+    }
+    with connect() as db:
+        for row in db.execute("""SELECT run_id,count(*) requests,count(*) FILTER(WHERE status='timeout') timeouts,
+           count(*) FILTER(WHERE route='review') reviews,max(backlog) peak_backlog,
+           count(*) FILTER(WHERE status='ok' AND (score IS NULL OR latency_ms IS NULL)) missing,
+           percentile_cont(.95) WITHIN GROUP(ORDER BY latency_ms) FILTER(WHERE status='ok')/1000 p95_seconds
+           FROM visible_inspections GROUP BY run_id"""):
+            for key, gauge in metrics.items():
+                if row[key] is not None:
+                    gauge.labels(row["run_id"]).set(row[key])
+    return Response(generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/v1/incidents")

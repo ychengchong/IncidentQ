@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from incidentiq.observability.capture import persist
 from incidentiq.storage.replay import connect, read_run, save
 
 from .shifts import generate
@@ -17,6 +18,8 @@ def build(seed: int) -> None:
     root.mkdir(exist_ok=True, parents=True)
     with connect() as db:
         save(db, crops, runs)
+        for item in runs:
+            persist(db, item)
         public = [read_run(db, r["id"]) for r in runs]
     (root / f"private-{seed}.json").write_text(json.dumps(truth))
     for run in public:

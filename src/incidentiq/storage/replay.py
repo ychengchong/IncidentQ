@@ -3,10 +3,12 @@
 from collections import defaultdict
 from typing import Any
 
+import numpy as np
 import psycopg
 from psycopg.rows import dict_row
 
 from incidentiq.detection.rules import diagnose
+from incidentiq.detection.windows import Window, alerts
 
 from .local import PASSWORD, PORT
 
@@ -116,6 +118,17 @@ def read_run(db: DB, run_id: str) -> Row | None:
         prior = [r for i in range(min(b + 1, 12)) for r in by_window[i]]
         window.update(records=records, diagnosis=diagnose(records, prior))
     run["windows"] = windows
+    # Frozen pilot review rule. Feed only complete, visible aggregate windows.
+    complete = [
+        w
+        for w in windows
+        if (w["bucket"] + 1) * 10 <= (run["cutoff"] - run["start_at"]).total_seconds()
+    ]
+    run["alerts"] = alerts(
+        [Window(w["bucket"] * 10, w["total"], (w["rate"],)) for w in complete],
+        np.array([w["rate"] for w in complete]),
+        0.0,
+    )
     run["stats"] = db.execute(
         "SELECT * FROM daily_stats WHERE run_id=%s", (run_id,)
     ).fetchone()

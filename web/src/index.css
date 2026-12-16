@@ -492,6 +492,8 @@ dd {
   }
   .modes {
     width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
   .modes button {
     font-size: 12px;

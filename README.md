@@ -7,7 +7,7 @@ IncidentIQ is a proposed, local simulation of that problem. **PyTorch identifies
 
 [Technical specification](TECH_SPEC.md) · [Benchmark design](TECH_SPEC.md#evaluation) · [Build milestones](TECH_SPEC.md#delivery-plan)
 
-> **Milestone 3 complete.** [Run the local shift demo](#run-the-local-shift-demo) to compare three six-minute replays. Both blur and a higher threshold sent 32 of 720 inspections to review in the recorded pilot. Click a window to inspect the rule diagnosis and paired crops. Anomaly benchmarking, the investigation agent and approved recovery are planned.
+> **Milestone 4 complete.** [Run the four-shift demo](#run-the-local-shift-demo) or see the [detector scorecard](docs/DETECTION.md). The review-rate rule detected 73 of 75 simulated faults and alerted on 0 of 25 healthy shifts. The healthy sample had no manual reviews, an important limitation. The investigation agent and approved recovery are planned.
 >
 > [Decision brief](docs/DECISION.md) · [Dataset audit](docs/DATA_AUDIT.md) · [Five-class model card](docs/MODEL_CARD.md) · [Demo notes](docs/REPLAY.md)
 
@@ -86,7 +86,7 @@ Find the checkpoints, training history, routing policy, test metrics and failure
 Use the milestone 1 manifests and milestone 2 checkpoints and policy. With PostgreSQL binaries and Node.js installed, run these commands from the repository root in Windows PowerShell. The database helper creates a separate loopback cluster under the ignored `artifacts/postgres/` directory.
 
 ```powershell
-python -m uv sync --locked --extra vision --extra api --inexact
+python -m uv sync --locked --all-extras --inexact
 .venv/Scripts/python.exe -m incidentiq.storage.local start
 .venv/Scripts/python.exe -m incidentiq.simulator.capture
 .venv/Scripts/python.exe -m incidentiq.simulator.build
@@ -96,6 +96,16 @@ npm.cmd --prefix web run build
 ```
 
 Open [SQL replay](http://127.0.0.1:8061/) or [offline replay](http://127.0.0.1:8061/replay). Choose **Image blur**, click **View evidence**, then compare **Threshold change**. Use the timeline to change the ten-second window. The offline page loads a local export without API calls to the database or model. See [demo notes](docs/REPLAY.md) for restart, shutdown and verification.
+
+## Reproduce milestone 4
+
+With the local database running and validation predictions cached, run the following from the repository root. This trains three detector seeds and writes the scorecard, curves, checkpoints, private schedules and window scores under `artifacts/detection/`. The [detector report](docs/DETECTION.md) explains the separate healthy fit and calibration shifts, the 100 held-out runs and the missed incidents.
+
+```powershell
+.venv/Scripts/python.exe -m incidentiq.evaluation.detection
+```
+
+Select **Timeout** in the demo and open the evidence to inspect a delayed request. The [Prometheus endpoint](http://127.0.0.1:8061/metrics) exposes replay summaries. No hosted monitoring service is needed.
 
 ## Planned one-minute walkthrough
 

@@ -4,7 +4,7 @@
 
 ## Inspect the spike
 
-Switch between the three recordings for station 01. The cards cover a whole shift. Select a ten-second interval on the chart to change the rule explanation and inspection table. Toggle between new reviews as a fraction of traffic and the queue depth at the end of each interval. The queue processes one waiting item every five seconds when available. **Play** advances ten simulated seconds every 1.2 seconds.
+Switch between the four recordings for station 01. The cards cover a whole shift. Select a ten-second interval on the chart to change the rule explanation and inspection table. Toggle between new reviews as a fraction of traffic and the queue depth at the end of each interval. The queue processes one waiting item every five seconds when available. **Play** advances ten simulated seconds every 1.2 seconds.
 
 Start at 02:30. Follow **View evidence** or select any inspection row to compare the reference with the observed crop, recorded timing, calibrated confidence, configuration version and routing threshold. The images are resized thumbnails. Sharpness was computed before thumbnailing. No action can be approved or executed.
 
@@ -13,6 +13,7 @@ Start at 02:30. Follow **View evidence** or select any inspection row to compare
 | Clean | 0/720 | 0% | 0 | Normal operation |
 | Image blur | 32/720 | 30% | 14 | Image blur likely |
 | Threshold change | 32/720 | 25% | 14 | Threshold increased |
+| Timeout | 41/720 | 30% | 23 | Inference timeout |
 
 These are matched development replays with repeated inputs. They do not measure held-out diagnosis accuracy. The selected five-class model used only 162 validation crops here. Its correct and incorrect predictions are indistinguishable to the replay.
 
@@ -20,7 +21,8 @@ These are matched development replays with repeated inputs. They do not measure 
 
 - Capture warms up the selected model and records CPU predictions, elapsed milliseconds, thumbnails and variance of the grayscale Laplacian on clean and Gaussian-blurred images. The local cache groups records by model checksum, source hash and blur radius. Cache hits preserve the original timings.
 - The simulator reuses a seeded permutation at two requests per second for six minutes. Seed 61 places a 90-second intervention at 150 seconds. The clean shift has a sham interval. The blur shift uses radius five on four of every five arrivals in the interval. The threshold shift raises the cutoff from 53.29% to 99.09% using the clean validation score distribution. It restores the earlier value on schedule. This is a simulation event, never evidence of successful remediation.
-- The rules use only observed measurements from the selected window and available baseline windows in the first two minutes. They compare median timing with 1.5 times baseline, paired sharpness ratios with 0.4 and 0.8, and current review counts with the old cutoff on identical scores. Missing measurements, failed requests or fewer than ten requests cause abstention. Private event schedules stay in `data/processed/replay/`.
+- A simulated timeout records 150 ms against a 100 ms deadline, routes to review and leaves the class and score empty. The latency card covers successful requests only. The [alert rule](DETECTION.md) waits for two consecutive eligible windows. The explanation describes the selected window even before an alert.
+- The diagnosis uses observed measurements and available baseline windows in the first two minutes. It compares median timing with 1.5 times baseline, paired sharpness ratios with 0.4 and 0.8, and current review counts with the old cutoff on identical scores. A timeout requires a matching delay, trace and review route. Missing evidence or low traffic can cause abstention. Private event schedules stay in `data/processed/replay/`.
 - PostgreSQL views `visible_inspections`, `window_stats` and `daily_stats` scope records to each shift's half-open UTC interval. A trace ID uniquely identifies one request. Successful timings alone enter latency percentiles. Error rate counts service failures. Review volume cannot establish classification accuracy.
 - The builder writes content-addressed JSONL records locally and a generated `web/public/replay.json` containing observations, predictions, rule results and attributed thumbnails. Rebuilding with unchanged records leaves SQL counts unchanged. Conflicting records are rejected. Use a fresh seed with `incidentiq.simulator.build --seed 62` and select `/?batch=R62` for a different run. Rebuild the frontend to update its static copy.
 

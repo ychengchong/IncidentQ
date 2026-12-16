@@ -12,6 +12,26 @@ def diagnose(
     ) -> dict[str, Any]:
         return {"title": title, "reason": reason, "next": next_check, "ref": ref}
 
+    failed = [r for r in rows if r.get("status") == "timeout"]
+    if (
+        len(rows) >= 10
+        and failed
+        and baseline
+        and all(
+            r.get("trace_id")
+            and r.get("latency_ms", 0) is not None
+            and r.get("latency_ms", 0) > 100
+            and r.get("score") is None
+            and r.get("route") == "review"
+            for r in failed
+        )
+    ):
+        return finding(
+            "Inference timeout",
+            f"{len(failed)} of {len(rows)} requests exceeded the 100 ms deadline. No prediction was available for these requests.",
+            "Inspect the timeout trace and check worker latency before rerouting.",
+            failed[0]["trace_id"],
+        )
     if (
         len(rows) < 10
         or not baseline
