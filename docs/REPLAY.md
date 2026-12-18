@@ -51,4 +51,4 @@ Set-Location web
 .\node_modules\.bin\playwright.cmd test --workers=1 --reporter=line
 ```
 
-The next milestone adds timeout scenarios, telemetry and detection benchmarks. These demonstration rules assume a matched clean reference and stable traffic, which may be unavailable in future shifts.
+Open **Investigation report** to inspect the [recorded investigation](INVESTIGATION.md) for a shift. The report uses a fixed cutoff. The live timeline can show a different window. The rules assume a matched clean reference and stable traffic, which may be unavailable in future shifts.

@@ -340,6 +340,29 @@ aside p {
   font-weight: 630;
   align-self: flex-start;
 }
+.reportButton {
+  background: #f1edff;
+  color: #5533b0;
+  font-weight: 620;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 7px;
+  justify-content: center;
+}
+dialog.investigation {
+  width: min(740px, 95%);
+  max-height: 90dvh;
+}
+.investigation .heading { position:sticky; top:0; background:white; border-bottom:1px solid var(--line) }
+.investigation h3 { flex-wrap:wrap }
+.investigation p { font-size:13px }
+.investigation h4 { margin:20px 0 8px }
+.investigation details { border-top:1px solid var(--line) }
+.investigation summary { padding:10px 0; cursor:pointer; color:var(--purple); font-weight:560 }
+.investigation pre { max-height:220px; overflow:auto; font-size:12px }
+.investigation .pair { margin-bottom:16px }
+.investigation td,.investigation th { padding:10px 8px; font-size:12px; cursor:default }
+.investigation figure img {height:96px}
 .traces {
   margin-top: 18px;
 }

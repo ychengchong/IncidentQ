@@ -20,6 +20,7 @@ import {
   Info,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
+import Investigation from './Investigation'
 
 type Trace = {
   trace_id: string
@@ -271,7 +272,7 @@ function Dashboard({ runs, images }: Data) {
         <nav>
           <strong>
             <ScanLine size={30} strokeWidth={2.6} />
-            IncidentIQ
+            IncidentQ
           </strong>
           <span className="station">
             <Layers size={16} /> Station 01
@@ -387,6 +388,7 @@ function Dashboard({ runs, images }: Data) {
             <p>{d.reason}</p>
             <h4>Next check</h4>
             <p>{d.next}</p>
+            <Investigation key={run.id} run={run.id} pause={() => setPlaying(false)} />
             {d.ref && (
               <button
                 className="cite"

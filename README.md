@@ -3,11 +3,11 @@
 
 A factory inspection station sends a photo of each electronic component to a classifier. Suddenly, more items need manual review. The camera could be out of focus, the model server could be timing out, or an update could have changed the decision threshold. Each fault produces a similar queue and calls for a different response.
 
-IncidentQ is a proposed, local simulation of that problem. **PyTorch identifies the component. LangGraph investigates the service. A human approves any simulated change.**
+IncidentQ simulates that problem locally. **PyTorch identifies the component. LangGraph investigates the service.** Reports can propose a change. Human approval and simulated recovery are planned for milestone 6.
 
 [Technical specification](TECH_SPEC.md) · [Benchmark design](TECH_SPEC.md#evaluation) · [Build milestones](TECH_SPEC.md#delivery-plan)
 
-> **Milestone 4 complete.** [Run the four-shift demo](#run-the-local-shift-demo) or see the [detector scorecard](docs/DETECTION.md). The review-rate rule detected 73 of 75 simulated faults and alerted on 0 of 25 healthy shifts. The healthy sample had no manual reviews, an important limitation. The investigation agent and approved recovery are planned.
+> **Milestone 5 complete.** [Run the four-shift demo](#run-the-local-shift-demo) and select **Investigation report**. On 75 simulated faults, rules and fixed RAG each diagnosed 74 correctly. The graph diagnosed 47 and escalated 24 of 25 threshold changes. See the [investigation comparison](docs/INVESTIGATION.md) and [detector scorecard](docs/DETECTION.md).
 >
 > [Decision brief](docs/DECISION.md) · [Dataset audit](docs/DATA_AUDIT.md) · [Five-class model card](docs/MODEL_CARD.md) · [Demo notes](docs/REPLAY.md)
 
@@ -106,6 +106,18 @@ With the local database running and validation predictions cached, run the follo
 ```
 
 Select **Timeout** in the demo and open the evidence to inspect a delayed request. The [Prometheus endpoint](http://127.0.0.1:8061/metrics) exposes replay summaries. No hosted monitoring service is needed.
+
+## Reproduce milestone 5
+
+Follow the [investigation setup](docs/INVESTIGATION.md#record-locally) for the first recording. With those local files, the database and web dependencies in place, run the following with the model server stopped. The dashboard displays saved evidence for a fixed cutoff, independent of timeline playback.
+
+```powershell
+.venv/Scripts/python.exe -m incidentiq.evaluation.investigation
+.venv/Scripts/python.exe -m incidentiq.evaluation.investigation --test
+.venv/Scripts/python.exe -m incidentiq.evaluation.challenges
+.venv/Scripts/python.exe -m incidentiq.investigation.demo
+npm.cmd --prefix web run build
+```
 
 ## Planned one-minute walkthrough
 
