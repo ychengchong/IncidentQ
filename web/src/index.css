@@ -355,6 +355,13 @@ dialog.investigation {
 }
 .investigation .heading { position:sticky; top:0; background:white; border-bottom:1px solid var(--line) }
 .investigation h3 { flex-wrap:wrap }
+.recovery { background:#f6f4ff; border-left:3px solid var(--purple); padding:16px; margin:16px 0; font-size:14px; }
+.recovery label, .recovery .choices {display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px}
+.recovery input {flex:1; min-width:110px; border:1px solid #ada4c7; border-radius:6px; padding:9px}
+.recovery button {padding:10px 14px; border-radius:6px; background:white; color:var(--purple); font-weight:600}
+.recovery button:first-child {background:var(--purple); color:white}
+.recovery button:disabled {opacity:.55; cursor:default}
+.recovery [role=alert] {color:#9f2925}
 .investigation p { font-size:13px }
 .investigation h4 { margin:20px 0 8px }
 .investigation details { border-top:1px solid var(--line) }

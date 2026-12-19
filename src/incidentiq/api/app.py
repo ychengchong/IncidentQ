@@ -1,7 +1,8 @@
-"""Local read-only incident browser and separate on-demand model inference."""
+"""Local incident browser, on-demand inference and optional sandbox reviews."""
 
 import io
 from functools import lru_cache
+from importlib.util import find_spec
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -13,7 +14,11 @@ from starlette.concurrency import run_in_threadpool
 from incidentiq.storage.replay import Row, connect, evidence, read_run
 from incidentiq.vision.predict import Classifier, Prediction
 
-app = FastAPI(title="IncidentIQ", docs_url=None, redoc_url=None)
+app = FastAPI(title="IncidentQ", docs_url=None, redoc_url=None)
+if find_spec("mcp") and find_spec("langgraph"):
+    from .reviews import router
+
+    app.include_router(router)
 WEB = Path("web/dist")
 
 

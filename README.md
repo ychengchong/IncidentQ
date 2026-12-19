@@ -3,11 +3,11 @@
 
 A factory inspection station sends a photo of each electronic component to a classifier. Suddenly, more items need manual review. The camera could be out of focus, the model server could be timing out, or an update could have changed the decision threshold. Each fault produces a similar queue and calls for a different response.
 
-IncidentQ simulates that problem locally. **PyTorch identifies the component. LangGraph investigates the service.** Reports can propose a change. Human approval and simulated recovery are planned for milestone 6.
+IncidentQ simulates that problem locally. **PyTorch identifies the component. LangGraph investigates the service.** A local operator can approve or decline a proposed change. The controller checks three fresh windows and rolls back failed changes.
 
 [Technical specification](TECH_SPEC.md) · [Benchmark design](TECH_SPEC.md#evaluation) · [Build milestones](TECH_SPEC.md#delivery-plan)
 
-> **Milestone 5 complete.** [Run the four-shift demo](#run-the-local-shift-demo) and select **Investigation report**. On 75 simulated faults, rules and fixed RAG each diagnosed 74 correctly. The graph diagnosed 47 and escalated 24 of 25 threshold changes. See the [investigation comparison](docs/INVESTIGATION.md) and [detector scorecard](docs/DETECTION.md).
+> **Milestone 6 complete.** [Review a sandbox proposal](#reproduce-milestone-6). In separate trials with rules diagnoses and simulated approval, 30/30 treated shifts recovered and 0/30 untreated controls met the same criteria. No changes were made on 10 healthy shifts. See [recovery results](docs/RECOVERY.md), [investigation comparison](docs/INVESTIGATION.md) and [detector scorecard](docs/DETECTION.md).
 >
 > [Decision brief](docs/DECISION.md) · [Dataset audit](docs/DATA_AUDIT.md) · [Five-class model card](docs/MODEL_CARD.md) · [Demo notes](docs/REPLAY.md)
 
@@ -119,17 +119,30 @@ Follow the [investigation setup](docs/INVESTIGATION.md#record-locally) for the f
 npm.cmd --prefix web run build
 ```
 
-## Planned one-minute walkthrough
+## Reproduce milestone 6
+
+With the milestone 5 recordings, PostgreSQL and all Python profiles installed, run these commands from the repository root. Restart the local API if it was already running.
+
+```powershell
+.venv/Scripts/python.exe -m incidentiq.policy.controller
+.venv/Scripts/python.exe -m incidentiq.evaluation.recovery
+npm.cmd --prefix web run build
+.venv/Scripts/python.exe -m uvicorn incidentiq.api.app:app --host 127.0.0.1 --port 8061
+```
+
+The setup creates a local operator key at `artifacts/operator.key`. Keep it private. The [operator guide](docs/RECOVERY.md) explains how to review one proposal. The [offline replay](http://127.0.0.1:8061/replay) has no approval controls.
+
+## One-minute walkthrough
 
 | Time | What the reviewer does | What to look for |
 |---|---|---|
 | 0–10 s | Open a recorded shift | Baseline throughput, sample component crops and the manual review rate |
-| 10–25 s | Select a spike and click **Investigate** | The agent compares image sharpness, classifier scores, traces and configuration history |
-| 25–40 s | Open the cited evidence | Images stayed sharp, inference stayed fast and the operating threshold changed |
-| 40–50 s | Approve a sandbox rollback | A separate controller restores the last known setting and verifies the result on a fresh batch |
-| 50–60 s | Hide the decisive evidence | The investigator explains what is missing and prepares an escalation instead of guessing |
+| 10–25 s | Choose **Image blur** and open **Investigation report** | Compare paired crops under **Image samples** |
+| 25–40 s | Enter the operator key and select **Open review** | Inspect the proposed capture setting and five-minute expiry |
+| 40–50 s | Choose **Approve and verify** or **Decline** | Compare three windows with the untreated control or inspect the escalation |
+| 50–60 s | Open the **Threshold change** report | The graph escalated this case. The rules diagnosis in the comparison cannot override it. |
 
-The planned browser demo uses saved, sanitised results and requires no API key. Label replay, live inference and simulated actions distinctly. The public interface never changes real infrastructure.
+Viewing recorded reports requires no key. A decision closes the proposal for that shift. All changes stay in a disposable simulator.
 
 ## Two problems, two evaluations
 

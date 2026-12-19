@@ -388,7 +388,7 @@ function Dashboard({ runs, images }: Data) {
             <p>{d.reason}</p>
             <h4>Next check</h4>
             <p>{d.next}</p>
-            <Investigation key={run.id} run={run.id} pause={() => setPlaying(false)} />
+            <Investigation key={run.id} run={run.id} offline={offline} pause={() => setPlaying(false)} />
             {d.ref && (
               <button
                 className="cite"

@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { FileSearch, X } from 'lucide-react'
+import Recovery from './Recovery'
 
 type Pair = {
   trace_id: string
@@ -54,9 +55,11 @@ function title(s: string) {
 
 export default function Investigation({
   run,
+  offline,
   pause,
 }: {
   run: string
+  offline: boolean
   pause: () => void
 }) {
   const box = useRef<HTMLDialogElement>(null)
@@ -120,7 +123,7 @@ export default function Investigation({
               {r.cutoff.slice(11, 19)} UTC
             </p>
             <h3>
-              {title(r.cause)} <small>{title(r.status)}</small>
+              {title(r.cause)} <small>At cutoff · {title(r.status)}</small>
             </h3>
             <p>
               {r.timeline} {r.finding} {r.alternative_checked}
@@ -131,8 +134,17 @@ export default function Investigation({
                   ? 'Proposal · ' + title(r.proposed_action)
                   : r.next_question || 'No intervention proposed.'}
               </strong>{' '}
-              Read only.
+              {offline && 'Read only.'}
             </p>
+            {!offline &&
+              r.status === 'awaiting_approval' &&
+              r.proposed_action && (
+                <Recovery
+                  run={run}
+                  hash={r.snapshot_hash}
+                  action={r.proposed_action}
+                />
+              )}
             <h4>Cited observations</h4>
             {r.evidence_ids.map((id) => {
               const e = item.evidence.find((rec) => rec.id === id)!
