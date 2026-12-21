@@ -9,9 +9,15 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Response
+from opentelemetry.trace import get_current_span
 from psycopg import Error as DatabaseError
 from starlette.requests import Request as HttpRequest
 
+from incidentiq.investigation.demo import snapshot_for
+from incidentiq.investigation.graph import investigate
+from incidentiq.investigation.model import Recorded
+from incidentiq.investigation.retrieval import ROOT
+from incidentiq.observability.service import diagnoses, tracer
 from incidentiq.policy.controller import KEY, Request, Review, latest, transition
 from incidentiq.storage.replay import Row, connect
 
@@ -103,9 +109,43 @@ def operate(
         raise HTTPException(
             409, "Unavailable, changed or closed proposal. Refresh the report."
         ) from exc
+    tracer_span = get_current_span()
+    tracer_span.set_attribute("recovery.event", result["event"])
     if result["body"].get("reason") == "expired":
         response.status_code = 409
     return result
+
+
+@router.post("/investigations")
+async def investigate_recording(run_id: str) -> Row:
+    """Read-only verification. No model endpoint and no write credentials."""
+    if run_id not in {"R611", "R612", "R613", "R614"}:
+        raise HTTPException(404, "Unknown recording")
+    try:
+        snap = await asyncio.to_thread(snapshot_for, run_id)
+        original = json.loads((ROOT / f"{run_id}.json").read_text())["graph"]
+    except (ValueError, OSError, KeyError) as exc:
+        raise HTTPException(409, "Missing investigation evidence") from exc
+    with tracer.start_as_current_span(
+        "investigation.replay", record_exception=False
+    ) as span:
+        span.set_attribute("incident.id", run_id)
+        outcome = await investigate(snap, "graph", Recorded(original["calls"]))
+        report = outcome["report"]
+        if (
+            outcome["failure"]
+            or report != original["report"]
+            or outcome["calls"] != original["calls"]
+        ):
+            diagnoses.labels("unknown", "failed").observe(outcome["ms"] / 1000)
+            raise HTTPException(409, "Evidence or recording mismatch")
+        diagnoses.labels(report["cause"], report["status"]).observe(
+            outcome["ms"] / 1000
+        )
+        span.set_attribute("diagnosis", report["cause"])
+        span.set_attribute("recording.input_tokens", outcome["tokens"])
+        span.set_attribute("recording.cost_usd", outcome["usd"])
+        return {"mode": "recorded", "report": report, "tools": outcome["tools"]}
 
 
 @router.get("/recovery")

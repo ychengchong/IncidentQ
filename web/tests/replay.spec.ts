@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test.use({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
+test.use({ channel: process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : 'chromium') })
 
 test('operator review with isolated decisions', async ({ page }) => {
   await page.route('**/v1/incidents/*/recovery', (r) =>

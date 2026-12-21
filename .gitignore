@@ -47,3 +47,8 @@ Thumbs.db
 *.ckpt
 *.safetensors
 *.onnx
+*.webm
+*.mp4
+*.gguf.tmp
+*.tar.gz.sha256
+results.xml

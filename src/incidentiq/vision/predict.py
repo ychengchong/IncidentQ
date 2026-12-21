@@ -1,8 +1,10 @@
 """Offline, single-crop inference with a frozen routing policy."""
 
 import json
+import os
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -40,7 +42,7 @@ class Classifier:
     def __init__(
         self, name: str, checksum: str, temperature: float = 1.0, threshold: float = 1.0
     ) -> None:
-        path = OUT / FILES[name]
+        path = Path(os.getenv("INCIDENTQ_WEIGHTS", str(OUT))) / FILES[name]
         if digest(path) != checksum:
             raise ValueError("Checkpoint checksum mismatch")
         self.version = f"{name}-{checksum[:12]}"
@@ -58,7 +60,9 @@ class Classifier:
 
     @classmethod
     def selected(cls) -> "Classifier":
-        policy = json.loads((OUT / "policy.json").read_text())
+        policy = json.loads(
+            (Path(os.getenv("INCIDENTQ_WEIGHTS", str(OUT))) / "policy.json").read_text()
+        )
         name = policy["selected"]
         return cls(name, **policy["models"][name])
 

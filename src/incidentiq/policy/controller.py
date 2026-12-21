@@ -255,7 +255,7 @@ def transition(
 
 
 def setup() -> None:
-    from incidentiq.investigation.demo import connection_string
+    from incidentiq.storage.replay import connection_string
 
     with PostgresSaver.from_conn_string(connection_string()) as saver:
         saver.setup()
@@ -263,6 +263,7 @@ def setup() -> None:
         db.execute(SCHEMA)
     if not KEY.exists():
         with KEY.open("x") as handle:
+            KEY.chmod(0o600)
             handle.write(secrets.token_urlsafe(32))
     print("Recovery enabled. Local operator key stored in", KEY)
 

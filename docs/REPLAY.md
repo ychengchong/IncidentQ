@@ -1,12 +1,12 @@
 # Shift replay operator guide
 
-[Setup and start](../README.md#run-the-local-shift-demo) · [Model card](MODEL_CARD.md) · [Dataset audit](DATA_AUDIT.md)
+[Setup and start](reproduce.md#run-the-local-shift-demo) · [Model card](MODEL_CARD.md) · [Dataset audit](DATA_AUDIT.md)
 
 ## Inspect the spike
 
 Switch between the four recordings for station 01. The cards cover a whole shift. Select a ten-second interval on the chart to change the rule explanation and inspection table. Toggle between new reviews as a fraction of traffic and the queue depth at the end of each interval. The queue processes one waiting item every five seconds when available. **Play** advances ten simulated seconds every 1.2 seconds.
 
-Start at 02:30. Follow **View evidence** or select any inspection row to compare the reference with the observed crop, recorded timing, calibrated confidence, configuration version and routing threshold. The images are resized thumbnails. Sharpness was computed before thumbnailing. No action can be approved or executed.
+Start at 02:30. Follow **View evidence** or select any inspection row to compare the reference with the observed crop, recorded timing, calibrated confidence, configuration version and routing threshold. The images are resized thumbnails. Sharpness was computed before thumbnailing. The static replay has no approval controls. The SQL dashboard allows [authenticated sandbox review](RECOVERY.md) when a recorded proposal is valid.
 
 | Seed 61 recording | Reviewed | Peak ten-second rate | Peak end-of-window backlog | Diagnosis during the intervention |
 |---|---:|---:|---:|---|

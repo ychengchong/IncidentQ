@@ -9,10 +9,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-from psycopg.conninfo import make_conninfo
 
-from incidentiq.storage.local import PASSWORD, PORT
-from incidentiq.storage.replay import connect
+from incidentiq.storage.replay import connect, connection_string
 
 from .evidence import Row, Snapshot, freeze
 from .graph import METHODS, investigate
@@ -48,39 +46,47 @@ def snapshot_for(run_id: str) -> Snapshot:
         return freeze(run_id, rows, cutoff, images, signals)
 
 
-def connection_string() -> str:
-    return make_conninfo(
-        host="127.0.0.1",
-        port=PORT,
-        user="incidentiq",
-        dbname="postgres",
-        password=PASSWORD.read_text().strip(),
-    )
-
-
-async def build(record: bool, seed: int) -> None:
+async def build(record: bool, seed: int, *, tapes: Row | None = None) -> None:
     logging.disable(logging.INFO)
     results: dict[str, Row] = {}
     benchmark = ROOT / "benchmark.json"
     scores = json.loads(benchmark.read_text())["summary"] if benchmark.exists() else {}
+    if not scores and tapes is not None:
+        scores = json.loads(Path("fixtures/recordings.json").read_text())["scores"]
     async with AsyncPostgresSaver.from_conn_string(connection_string()) as saver:
         await saver.setup()
         for i in range(1, 5):
             snap = snapshot_for(f"R{seed}{i}")
             methods = {}
             tape = ROOT / f"{snap.run}.json"
-            original = {} if record else json.loads(tape.read_text())
+            bootstrap = tapes is not None and not tape.exists()
+            original = (
+                tapes[snap.run]
+                if tapes is not None and bootstrap
+                else ({} if record else json.loads(tape.read_text()))
+            )
             for name in METHODS:
                 engine = Local() if record else Recorded(original[name]["calls"])
                 outcome = await investigate(snap, name, engine, saver)
-                if not record and any(
-                    outcome[k] != original[name][k]
-                    for k in ("report", "calls", "tools")
+                if (
+                    not record
+                    and not bootstrap
+                    and any(
+                        outcome[k] != original[name][k]
+                        for k in ("report", "calls", "tools")
+                    )
                 ):
                     raise ValueError("Report mismatch")
                 if outcome["failure"]:
                     raise RuntimeError(f"{name} failed: {outcome['failure']}")
-                methods[name] = outcome if record else original[name]
+                if bootstrap:
+                    if (
+                        outcome["calls"] != original[name]["calls"]
+                        or outcome["report"]["cause"] != original[name]["cause"]
+                    ):
+                        raise ValueError("Seed investigation diverged")
+                    outcome["ms"] = original[name]["ms"]
+                methods[name] = outcome if record or bootstrap else original[name]
             report = methods["graph"]["report"]
             results[snap.run] = {
                 "report": report,
@@ -101,7 +107,7 @@ async def build(record: bool, seed: int) -> None:
             print(
                 snap.run, report["cause"], report["status"], methods["graph"]["thread"]
             )
-            if record:
+            if record or bootstrap:
                 tape.write_text(json.dumps(methods))
     Path("web/public/investigations.json").write_text(
         json.dumps({"mode": "recorded", "runs": results})

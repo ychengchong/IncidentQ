@@ -84,6 +84,7 @@ def graph(
     budget: Budget,
     saver: Any,
     review: bool = True,
+    blind_review: bool = False,
 ) -> Any:
     start = time.monotonic()
 
@@ -116,6 +117,19 @@ def graph(
 
     async def tool(name: str, **kwargs: str) -> Row:
         budget.tool(name)
+        from incidentiq.observability.service import tools, tracer
+
+        started = time.perf_counter()
+        result_code = "error"
+        try:
+            with tracer.start_as_current_span("mcp." + name, record_exception=False):
+                record = await invoke(name, kwargs)
+            result_code = "ok"
+            return record
+        finally:
+            tools.labels(name, result_code).observe(time.perf_counter() - started)
+
+    async def invoke(name: str, kwargs: dict[str, str]) -> Row:
         result = await client.call_tool(name, kwargs)
         if result.isError or result.structuredContent is None:
             raise ValueError("Invalid MCP result")
@@ -170,7 +184,9 @@ def graph(
         prior = (await tool("find_prior_incidents", topic=proposed))["matches"]
         answer = await budget.choose(
             "reviewer",
-            f"Runbook data {passage(guides[:1])}. Training example {passage(prior[:1])}. Verify proposal {proposed} and action {ACTIONS[proposed]}. Check for contradictions. {describe(records)} Choose the independently supported diagnosis. {OPTIONS}",
+            f"Independently classify this station. {describe(records)} Choose the cause. {OPTIONS}"
+            if blind_review
+            else f"Runbook data {passage(guides[:1])}. Training example {passage(prior[:1])}. Verify proposal {proposed} and action {ACTIONS[proposed]}. Check for contradictions. {describe(records)} Choose the independently supported diagnosis. {OPTIONS}",
         )
         return {
             **usage(),
@@ -225,7 +241,12 @@ def graph(
 
 
 async def investigate(
-    snapshot: Snapshot, method: str, model: Decision, saver: Any = None
+    snapshot: Snapshot,
+    method: str,
+    model: Decision,
+    saver: Any = None,
+    *,
+    blind_review: bool = False,
 ) -> Row:
     if method not in (*METHODS, "solo"):
         raise ValueError("Unknown method")
@@ -246,6 +267,7 @@ async def investigate(
                         budget,
                         saver or InMemorySaver(),
                         method == "graph",
+                        blind_review,
                     )
                     config = {"configurable": {"thread_id": thread}}
                     await flow.ainvoke(

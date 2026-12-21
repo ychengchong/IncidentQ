@@ -1,0 +1,105 @@
+name: incidentq
+services:
+  init:
+    image: python:3.12-slim-bookworm
+    volumes: [credentials:/keys, dashboard_key:/dashboard]
+    command:
+      - python
+      - -c
+      - |
+        import os, pathlib, secrets
+        for name in ("postgres", "grafana"):
+            path = pathlib.Path("/keys" if name=="postgres" else "/dashboard", name)
+            if not path.exists():
+                path.write_text(secrets.token_urlsafe(32))
+            os.chmod(path, 0o444)
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: incidentiq
+      POSTGRES_PASSWORD_FILE: /keys/postgres
+      POSTGRES_DB: incidentq
+    volumes:
+      - credentials:/keys:ro
+      - database:/var/lib/postgresql/data
+    depends_on:
+      init: {condition: service_completed_successfully}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "incidentiq", "-d", "incidentq", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 25
+  api:
+    build: .
+    image: incidentq-api:local
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: incidentiq
+      PGDATABASE: incidentq
+      INCIDENTQ_PASSWORD_FILE: /keys/postgres
+      INCIDENTQ_WORKER_URL: http://worker:8061
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+    volumes:
+      - credentials:/keys:ro
+      - state:/app/artifacts
+    depends_on:
+      worker: {condition: service_healthy}
+      db: {condition: service_healthy}
+    restart: unless-stopped
+    stop_grace_period: 40s
+  worker:
+    image: incidentq-api:local
+    pull_policy: never
+    command: ["uvicorn", "incidentiq.api.app:worker", "--host", "0.0.0.0", "--port", "8061"]
+    environment:
+      INCIDENTQ_WEIGHTS: /models
+    volumes:
+      - ${INCIDENTQ_MODEL_DIR:-models}:/models:ro
+    restart: unless-stopped
+  web:
+    image: incidentq-web:local
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports: ["127.0.0.1:${INCIDENTQ_PORT:-8061}:8080"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - series:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    restart: unless-stopped
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:12.1.0
+    depends_on:
+      init: {condition: service_completed_successfully}
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /keys/grafana
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - dashboard_key:/keys:ro
+      - ./infrastructure/monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/monitoring/dashboard.json:/var/lib/grafana/dashboards/incidentq.json:ro
+    ports: ["127.0.0.1:3000:3000"]
+    restart: unless-stopped
+  jaeger:
+    profiles: [monitoring]
+    image: jaegertracing/jaeger:2.9.0
+    ports: ["127.0.0.1:16686:16686"]
+    restart: unless-stopped
+volumes:
+  database:
+  credentials:
+  dashboard_key:
+  models:
+  state:
+  series:

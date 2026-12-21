@@ -1,7 +1,9 @@
 """Evaluate the locked pilot policy on paired clean and blurred crops."""
 
+import argparse
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -14,7 +16,7 @@ from incidentiq.vision.model import NAMES, OUT, digest, padded, samples
 from incidentiq.vision.predict import Classifier
 
 
-def gallery(rows: list[tuple[Image.Image, str, str]]) -> None:
+def gallery(output: Path, rows: list[tuple[Image.Image, str, str]]) -> None:
     canvas = Image.new("RGB", (960, 42 + math.ceil(len(rows) / 4) * 280), "white")
     pen = ImageDraw.Draw(canvas)
     pen.text(
@@ -27,10 +29,14 @@ def gallery(rows: list[tuple[Image.Image, str, str]]) -> None:
         canvas.paste(padded(im), (x, y))
         pen.text((x, y + 229), label, fill="black")
         pen.text((x, y + 246), detail, fill="black")
-    canvas.save(OUT / "failures.jpg", quality=92)
+    canvas.save(output / "failures.jpg", quality=92)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUT)
+    output = parser.parse_args().output
+    output.mkdir(parents=True, exist_ok=True)
     verify_archive()
     torch.set_num_threads(6)
     path = OUT / "policy.json"
@@ -76,14 +82,14 @@ def main() -> None:
                         )
                     )
             print(key, results[key], flush=True)
-    gallery(failures)
+    gallery(output, failures)
     report = {
         "policy_sha256": digest(path),
         "class_order": NAMES,
         "test_groups": len(set(groups)),
         "results": results,
     }
-    (OUT / "test_metrics.json").write_text(json.dumps(report, indent=2))
+    (output / "test_metrics.json").write_text(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

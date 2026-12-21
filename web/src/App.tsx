@@ -75,7 +75,7 @@ async function load(): Promise<Data> {
   if (offline) return get('/replay.json')
   const ids: { id: string }[] = await get('/v1/incidents')
   const first =
-    new URLSearchParams(location.search).get('batch') || ids[0]?.id.slice(0, -1)
+    new URLSearchParams(location.search).get('batch') || (ids.some(({id})=>id==='R611')?'R61':ids[0]?.id.slice(0, -1))
   if (!first) throw Error('No shifts')
   const runs = await Promise.all(
     [1, 2, 3, 4].map((i) => get('/v1/incidents/' + encodeURIComponent(first + i))),
@@ -129,14 +129,17 @@ function Chart({
         <svg viewBox="0 0 720 160" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
-              <stop stopColor="#7655ed" stopOpacity=".32" />
-              <stop offset="1" stopColor="#7655ed" stopOpacity=".025" />
+              <stop stopColor="#07877c" stopOpacity=".32" />
+              <stop offset="1" stopColor="#07877c" stopOpacity=".025" />
             </linearGradient>
           </defs>
+          {run.alerts.map((t) => (
+            <line key={t} x1={t*2} x2={t*2} y1="0" y2="160" stroke="#b54223" strokeWidth="2" strokeDasharray="5 4" />
+          ))}
           <path d={path + ' V160 H0Z'} fill="url(#area)" />
           <path
             d={path}
-            stroke="#6944dd"
+            stroke="#006d64"
             strokeWidth="3"
             fill="none"
             strokeLinejoin="round"
@@ -286,7 +289,7 @@ function Dashboard({ runs, images }: Data) {
       <main>
         <div className="intro">
           <div>
-            <h1>Shift replay</h1>
+            <h1>Inspection shift</h1>
             <p>
               12 Jan 2026 &nbsp; · &nbsp; {run.start_at.slice(11, 16)} UTC
               &nbsp; · &nbsp; 6 minutes
@@ -308,6 +311,11 @@ function Dashboard({ runs, images }: Data) {
               </button>
             ))}
           </div>
+        </div>
+        <div className={'impact '+(run.alerts.length ? 'warn' : '')}>
+          <strong>{run.alerts.length ? 'Review spike at '+time(run.alerts[0]) : 'No alert this shift'}</strong>
+          <span>{run.alerts.length ? 'Two consecutive windows sent work to manual review. Check the recorded report before intervening.' : 'No sustained increase in manual review.'}</span>
+          <a href="/demo/">Guided demo</a>
         </div>
         <section className="panel stats">
           {[
@@ -374,11 +382,11 @@ function Dashboard({ runs, images }: Data) {
           </div>
           <aside className="panel">
             <div className="heading">
-              <h2>Rule diagnosis</h2>
+              <h2>Window diagnosis</h2>
               <span className="subtle">
                 {run.alerts.some((t) => t <= (index + 1) * 10)
                   ? 'First alert ' + time(run.alerts[0])
-                  : 'No alert yet'}
+                  : 'Before confirmation'}
               </span>
             </div>
             <h3>
@@ -491,14 +499,14 @@ export default function App() {
   if (error)
     return (
       <main>
-        <h1>Replay unavailable</h1>
+        <h1 role="alert">Replay unavailable</h1>
         <p>Check the local replay export and PostgreSQL connection.</p>
-        <a href="/replay">Open offline replay</a>
+        <a href="/replay">Open offline replay</a> · <a href="/demo/">Try the guided demo</a>
       </main>
     )
   return data ? (
     <Dashboard {...data} />
   ) : (
-    <main>Loading inspection records…</main>
+    <main role="status">Loading inspection records…</main>
   )
 }

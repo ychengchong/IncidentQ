@@ -1,6 +1,6 @@
 # ElectroCom61 v2 audit
 
-[Decision brief](DECISION.md) · [Reproduction commands](../README.md#reproduce-milestone-1)
+[Decision brief](DECISION.md) · [Reproduction commands](reproduce.md#reproduce-milestone-1)
 
 ## Source and rights
 

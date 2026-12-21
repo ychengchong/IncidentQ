@@ -130,7 +130,7 @@ export default function Recovery({
     return <p>Evidence changed. Rebuild the report before review.</p>
   const done = entry.event === 'resolved' || entry.event === 'escalated'
   return (
-    <section className="recovery" aria-label="Sandbox recovery">
+    <section className="recovery" aria-label="Sandbox recovery" aria-live="polite" aria-busy={busy}>
       <strong>
         {done
           ? entry.event === 'resolved'
@@ -223,6 +223,7 @@ export default function Recovery({
               </button>
             )}
           </div>
+          {busy && <p role="status">Checking the saved decision…</p>}
           {error && <p role="alert">{error}</p>}
         </>
       )}

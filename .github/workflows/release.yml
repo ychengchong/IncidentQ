@@ -1,0 +1,38 @@
+name: Build local release candidate
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Semantic version tag such as v0.7.0
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, test and archive images on the runner
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          docker compose up --build --wait --wait-timeout 300
+          python3 scripts/smoke.py
+          docker tag incidentq-api:local "incidentq-api:$VERSION"
+          docker tag incidentq-web:local "incidentq-web:$VERSION"
+          docker save "incidentq-api:$VERSION" "incidentq-web:$VERSION" | gzip > images.tar.gz
+          sha256sum images.tar.gz > images.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incidentq-${{ inputs.version }}
+          retention-days: 3
+          compression-level: 0
+          path: |
+            images.tar.gz
+            images.sha256
+            demo/index.html
+      - if: always()
+        run: docker compose down

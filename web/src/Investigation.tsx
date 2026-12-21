@@ -113,8 +113,7 @@ export default function Investigation({
         </div>
         {error ? (
           <p>
-            No verified report is available for this shift. Generate the
-            investigation export and rebuild the client.
+            No verified report is available for this shift. Check the seed and reload.
           </p>
         ) : r && item ? (
           <>
@@ -125,9 +124,11 @@ export default function Investigation({
             <h3>
               {title(r.cause)} <small>At cutoff · {title(r.status)}</small>
             </h3>
-            <p>
-              {r.timeline} {r.finding} {r.alternative_checked}
-            </p>
+            <ol className="milestones">
+              <li>{r.timeline}</li>
+              <li>{r.finding}</li>
+              <li>{r.alternative_checked}</li>
+            </ol>
             <p>
               <strong>
                 {r.proposed_action

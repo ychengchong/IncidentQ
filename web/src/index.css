@@ -1,3 +1,12 @@
+.impact {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px;
+  padding:12px 16px; margin:14px 0 16px; border-radius:6px;
+  background:#dff5ed; color:#105540;
+}
+.impact.warn { background:#ffebdf; color:#893318 }
+.impact a { margin-left:auto; color:inherit; font-weight:600 }
+.investigation .milestones { border-left:3px solid #006d64; padding-left:28px; line-height:1.65 }
+.recovery .choices button:last-child:not(:first-child) { color:#9b3619; border:1px solid #b74a2a }
 * {
   box-sizing: border-box;
 }
@@ -9,7 +18,7 @@
   font-variant-numeric: tabular-nums;
   --line: #e2e5ee;
   --muted: #616d82;
-  --purple: #6842d9;
+  --accent: #006d64;
 }
 body,
 h1,
@@ -54,11 +63,11 @@ button:disabled {
 }
 button:focus-visible,
 select:focus-visible {
-  outline: 3px solid #775dea;
+  outline: 3px solid #006d64;
   outline-offset: 2px;
 }
 button:hover:not(:disabled) {
-  color: var(--purple);
+  color: var(--accent);
 }
 header {
   background: white;
@@ -79,7 +88,7 @@ nav strong {
 }
 nav strong svg,
 .stats svg {
-  color: var(--purple);
+  color: var(--accent);
 }
 .station {
   margin-left: 15px;
@@ -90,8 +99,8 @@ nav strong svg,
 }
 .badge {
   margin-left: auto;
-  color: #5633bd;
-  background: #f2eeff;
+  color: #006d64;
+  background: #e8f6f4;
   font-size: 12px;
   font-weight: 600;
   border-radius: 20px;
@@ -135,7 +144,7 @@ footer,
   border-radius: 7px;
 }
 .modes [aria-pressed='true'] {
-  color: #5c35c7;
+  color: #006d64;
   background: white;
   box-shadow: 0 1px 4px #24335722;
 }
@@ -236,7 +245,7 @@ select {
 }
 .marker {
   position: absolute;
-  border-left: 1px dashed #7956d9;
+  border-left: 1px dashed #006d64;
   height: 100%;
 }
 .marker i {
@@ -245,10 +254,10 @@ select {
   width: 13px;
   height: 13px;
   transform: translate(-50%, -50%);
-  background: var(--purple);
+  background: var(--accent);
   border-radius: 50%;
   border: 2px solid white;
-  box-shadow: 0 0 0 4px #7f5bee2b;
+  box-shadow: 0 0 0 4px #006d642b;
 }
 .tip {
   position: absolute;
@@ -268,7 +277,7 @@ select {
   flex: 1;
 }
 .hits button:hover {
-  background: #6842d90d;
+  background: #006d640d;
 }
 .transport {
   border-top: 1px solid var(--line);
@@ -284,7 +293,7 @@ select {
 }
 .play,
 .play:hover:not(:disabled) {
-  background: var(--purple);
+  background: var(--accent);
   color: white;
   border-radius: 50%;
   width: 33px;
@@ -336,13 +345,13 @@ aside p {
 .cite {
   margin-top: auto;
   font-size: 13px;
-  color: #5c33cb;
+  color: #006d64;
   font-weight: 630;
   align-self: flex-start;
 }
 .reportButton {
-  background: #f1edff;
-  color: #5533b0;
+  background: #e8f6f4;
+  color: #006d64;
   font-weight: 620;
   padding: 10px 14px;
   margin-bottom: 16px;
@@ -355,17 +364,17 @@ dialog.investigation {
 }
 .investigation .heading { position:sticky; top:0; background:white; border-bottom:1px solid var(--line) }
 .investigation h3 { flex-wrap:wrap }
-.recovery { background:#f6f4ff; border-left:3px solid var(--purple); padding:16px; margin:16px 0; font-size:14px; }
+.recovery { background:#e8f6f4; border-left:3px solid var(--accent); padding:16px; margin:16px 0; font-size:14px; }
 .recovery label, .recovery .choices {display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px}
 .recovery input {flex:1; min-width:110px; border:1px solid #ada4c7; border-radius:6px; padding:9px}
-.recovery button {padding:10px 14px; border-radius:6px; background:white; color:var(--purple); font-weight:600}
-.recovery button:first-child {background:var(--purple); color:white}
+.recovery button {padding:10px 14px; border-radius:6px; background:white; color:var(--accent); font-weight:600}
+.recovery button:first-child {background:var(--accent); color:white}
 .recovery button:disabled {opacity:.55; cursor:default}
 .recovery [role=alert] {color:#9f2925}
 .investigation p { font-size:13px }
 .investigation h4 { margin:20px 0 8px }
 .investigation details { border-top:1px solid var(--line) }
-.investigation summary { padding:10px 0; cursor:pointer; color:var(--purple); font-weight:560 }
+.investigation summary { padding:10px 0; cursor:pointer; color:var(--accent); font-weight:560 }
 .investigation pre { max-height:220px; overflow:auto; font-size:12px }
 .investigation .pair { margin-bottom:16px }
 .investigation td,.investigation th { padding:10px 8px; font-size:12px; cursor:default }
@@ -418,7 +427,7 @@ tbody tr {
   cursor: pointer;
 }
 tbody tr:hover {
-  background: #f7f5ff;
+  background: #e8f6f4;
 }
 .review,
 .automatic {

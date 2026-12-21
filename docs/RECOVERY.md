@@ -2,7 +2,7 @@
 
 ## Review a proposal
 
-1. Follow [milestone 6 setup](../README.md#reproduce-milestone-6). Open [SQL replay](http://127.0.0.1:8061/) on the same machine. Select **Image blur** or **Timeout**, then **Investigation report**. Check the cited evidence and the report cutoff.
+1. Follow [milestone 6 setup](reproduce.md#reproduce-milestone-6). Open [SQL replay](http://127.0.0.1:8061/) on the same machine. Select **Image blur** or **Timeout**, then **Investigation report**. Check the cited evidence and the report cutoff.
 2. Copy the contents of the local `artifacts/operator.key` file into **Operator key**. Select **Open review**. Check the setting and expiry. Opening a review starts the five-minute clock. Reopening it keeps the original deadline.
 3. Choose **Approve and verify** to run one sandbox batch or **Decline** to escalate. Closing the dialog leaves the decision pending. An expired proposal cannot be approved. The running API checks for expired proposals every ten seconds and also checks the deadline when processing a decision.
 4. Inspect the result. Each ten-second window needs at least ten requests, at most 5% manual reviews and zero timeouts. All three windows must pass and at least one untreated window must fail. Otherwise the controller restores the previous state, retains both timelines and escalates for engineering review. The original shift remains unchanged.

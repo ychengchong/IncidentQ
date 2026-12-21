@@ -53,7 +53,7 @@ The local gallery shows the eight highest-confidence errors. One blurred switch 
 
 ## Run integrity
 
-The [official torchvision initialization](https://download.pytorch.org/models/resnet18-f37072fd.pth) and generated files are under `artifacts/vision/`. See the [reproduction steps](../README.md#reproduce-milestone-2). The policy stores full-precision parameters. Training history, policy and test metrics are in `training.json`, `policy.json` and `test_metrics.json`. The latter includes all six confusion matrices, class recalls and interval estimates. Keep `failures.jpg` and test labels local.
+The [official torchvision initialization](https://download.pytorch.org/models/resnet18-f37072fd.pth) and generated files are under `artifacts/vision/`. See the [reproduction steps](reproduce.md#reproduce-milestone-2). The policy stores full-precision parameters. Training history, policy and test metrics are in `training.json`, `policy.json` and `test_metrics.json`. The latter includes all six confusion matrices, class recalls and interval estimates. Keep `failures.jpg` and test labels local.
 
 | File | SHA-256 for this run |
 |---|---|

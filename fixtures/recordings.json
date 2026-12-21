@@ -1,0 +1,397 @@
+{
+  "tapes": {
+    "R611": {
+      "rules": {
+        "calls": [],
+        "ms": 1.31,
+        "cause": "healthy"
+      },
+      "summary": {
+        "calls": [
+          {
+            "role": "summary",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "466a01121ffa2009cc72b13507d1e01e8111203d4dd82ef5a6ac6c425cf7486e",
+            "status": "ok",
+            "tokens": 191,
+            "output": 2,
+            "choice": "A"
+          }
+        ],
+        "ms": 373.2,
+        "cause": "healthy"
+      },
+      "rag": {
+        "calls": [
+          {
+            "role": "rag",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "61e173d846ae26b5ac9c009e736993100566631c8fb1fe6ee2e06fcbce0eba28",
+            "status": "ok",
+            "tokens": 365,
+            "output": 2,
+            "choice": "A"
+          }
+        ],
+        "ms": 63.96,
+        "cause": "healthy"
+      },
+      "graph": {
+        "calls": [
+          {
+            "role": "plan",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "ac5a7a244c6f6cd400f6be90a6deb0eee163c521a0412de12d7ff4d553478325",
+            "status": "ok",
+            "tokens": 226,
+            "output": 2,
+            "choice": "C"
+          },
+          {
+            "role": "investigator",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "349c6abfc88e762e985c7d88b2d6cf73a2315519f6fd5f9d9f4fe8433e92308e",
+            "status": "ok",
+            "tokens": 197,
+            "output": 2,
+            "choice": "A"
+          },
+          {
+            "role": "reviewer",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "56f86458f231ba32752a2e0b42736ba324f3e7dff0dc7e038960b26c10fb5c63",
+            "status": "ok",
+            "tokens": 287,
+            "output": 2,
+            "choice": "A"
+          }
+        ],
+        "ms": 210.43,
+        "cause": "healthy"
+      }
+    },
+    "R612": {
+      "rules": {
+        "calls": [],
+        "ms": 1.44,
+        "cause": "input_blur"
+      },
+      "summary": {
+        "calls": [
+          {
+            "role": "summary",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "12963ebcebbe3ce2e9920b114fb651be5c10055e8d34119eac18ae531b8bc64e",
+            "status": "ok",
+            "tokens": 196,
+            "output": 2,
+            "choice": "B"
+          }
+        ],
+        "ms": 50.68,
+        "cause": "input_blur"
+      },
+      "rag": {
+        "calls": [
+          {
+            "role": "rag",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "d182806be92326a3913b4ae401521711dbf75e02e10c3dec2d168df20ede7000",
+            "status": "ok",
+            "tokens": 370,
+            "output": 2,
+            "choice": "B"
+          }
+        ],
+        "ms": 51.57,
+        "cause": "input_blur"
+      },
+      "graph": {
+        "calls": [
+          {
+            "role": "plan",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "bcc3fb94ee2669aa84e19a0e81b6cc21bc4982bb864c1cf15a3a2681aa2811d2",
+            "status": "ok",
+            "tokens": 229,
+            "output": 2,
+            "choice": "C"
+          },
+          {
+            "role": "investigator",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "910495e5eda8e2b99f90f0358cb39ae0e11350b4af71f9ceb27c5a46cccd5f37",
+            "status": "ok",
+            "tokens": 202,
+            "output": 2,
+            "choice": "B"
+          },
+          {
+            "role": "reviewer",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "7a632e70f7529c433ae2062a6f4c49cba6bd5e34ccbeccaaed75fcbc15edd0c4",
+            "status": "ok",
+            "tokens": 309,
+            "output": 2,
+            "choice": "B"
+          }
+        ],
+        "ms": 182.87,
+        "cause": "input_blur"
+      }
+    },
+    "R613": {
+      "rules": {
+        "calls": [],
+        "ms": 1.74,
+        "cause": "threshold_change"
+      },
+      "summary": {
+        "calls": [
+          {
+            "role": "summary",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "17c10bff77956fe1a9b84b02715a96d0e08ca141e995365d4815d31cde5b8c24",
+            "status": "ok",
+            "tokens": 204,
+            "output": 2,
+            "choice": "C"
+          }
+        ],
+        "ms": 58.65,
+        "cause": "threshold_change"
+      },
+      "rag": {
+        "calls": [
+          {
+            "role": "rag",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "12cea13c30f09ee2e2aba3c77171bdc52a1fc210a2d8282ac2734244411ceb73",
+            "status": "ok",
+            "tokens": 378,
+            "output": 2,
+            "choice": "C"
+          }
+        ],
+        "ms": 53.12,
+        "cause": "threshold_change"
+      },
+      "graph": {
+        "calls": [
+          {
+            "role": "plan",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "56f1847d889bfb70382e54f844291fe2debcbecb889f32e63d70194f58ef2ff0",
+            "status": "ok",
+            "tokens": 227,
+            "output": 2,
+            "choice": "C"
+          },
+          {
+            "role": "investigator",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "c1d2e6d724f7a98356703c522c63d15bf70c9d8d6bdfddfd57c9a5d3584bab50",
+            "status": "ok",
+            "tokens": 210,
+            "output": 2,
+            "choice": "C"
+          },
+          {
+            "role": "reviewer",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "1cfa8cd14aa2f16ac673f2da353dfe2f32d34d7576aea4a803bbc842fc7b4e2a",
+            "status": "ok",
+            "tokens": 311,
+            "output": 2,
+            "choice": "A"
+          },
+          {
+            "role": "retry",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "feb25124cf204d745926958c9d3d30b1ffb9c6356dc511f3ff8abfba41d11f01",
+            "status": "ok",
+            "tokens": 217,
+            "output": 2,
+            "choice": "C"
+          }
+        ],
+        "ms": 229.62,
+        "cause": "unknown"
+      }
+    },
+    "R614": {
+      "rules": {
+        "calls": [],
+        "ms": 1.56,
+        "cause": "inference_timeout"
+      },
+      "summary": {
+        "calls": [
+          {
+            "role": "summary",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "89c793e575af62ab2031366335d981fc4aaabaa59a0acee49a546c78ea808488",
+            "status": "ok",
+            "tokens": 196,
+            "output": 2,
+            "choice": "D"
+          }
+        ],
+        "ms": 54.37,
+        "cause": "inference_timeout"
+      },
+      "rag": {
+        "calls": [
+          {
+            "role": "rag",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "dec572628d8a8d3156f4aec51d7da2f0d2bfd46041a45185925a06051a8825a5",
+            "status": "ok",
+            "tokens": 370,
+            "output": 2,
+            "choice": "D"
+          }
+        ],
+        "ms": 56.79,
+        "cause": "inference_timeout"
+      },
+      "graph": {
+        "calls": [
+          {
+            "role": "plan",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "ec65e3ff108a82df43e4edad1755aa19a592913684f7a9b20d7d282b165f4272",
+            "status": "ok",
+            "tokens": 228,
+            "output": 2,
+            "choice": "C"
+          },
+          {
+            "role": "investigator",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "7f13827d402073aad8dba3ea9363f9d168d7250398ebdb59585a3c26d95f0802",
+            "status": "ok",
+            "tokens": 202,
+            "output": 2,
+            "choice": "D"
+          },
+          {
+            "role": "reviewer",
+            "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+            "prompt": "incidentq-v3",
+            "hash": "fc59b1bad45058c8731e4ad2e616cbb5bbc4d3e692248c94c808fc8d1029c512",
+            "status": "ok",
+            "tokens": 311,
+            "output": 2,
+            "choice": "D"
+          }
+        ],
+        "ms": 193.77,
+        "cause": "inference_timeout"
+      }
+    }
+  },
+  "index": {
+    "hash": "63b13d2ecb6fd8d97283aab22ef57c73d199eafbbc0d7d2ceb8e19de3354ff80",
+    "topics": {
+      "blur": [
+        "blur_v1",
+        "threshold_v1",
+        "healthy_v1",
+        "S1004",
+        "unknown_v1",
+        "timeout_v1",
+        "S1000",
+        "S1001"
+      ],
+      "threshold": [
+        "threshold_v1",
+        "blur_v1",
+        "timeout_v1",
+        "unknown_v1",
+        "healthy_v1",
+        "S1000",
+        "S1004",
+        "S1001"
+      ],
+      "timeout": [
+        "timeout_v1",
+        "S1000",
+        "unknown_v1",
+        "S1001",
+        "blur_v1",
+        "healthy_v1",
+        "threshold_v1",
+        "S1004"
+      ],
+      "healthy": [
+        "healthy_v1",
+        "threshold_v1",
+        "S1004",
+        "timeout_v1",
+        "unknown_v1",
+        "blur_v1",
+        "S1000",
+        "S1001"
+      ],
+      "unknown": [
+        "unknown_v1",
+        "timeout_v1",
+        "S1000",
+        "healthy_v1",
+        "blur_v1",
+        "threshold_v1",
+        "S1004",
+        "S1001"
+      ],
+      "general": [
+        "threshold_v1",
+        "healthy_v1",
+        "timeout_v1",
+        "blur_v1",
+        "S1000",
+        "S1004",
+        "S1001",
+        "unknown_v1"
+      ]
+    }
+  },
+  "scores": {
+    "rules": {
+      "correct": 74,
+      "faults": 75
+    },
+    "summary": {
+      "correct": 73,
+      "faults": 75
+    },
+    "rag": {
+      "correct": 74,
+      "faults": 75
+    },
+    "graph": {
+      "correct": 47,
+      "faults": 75
+    }
+  }
+}

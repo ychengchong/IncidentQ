@@ -25,7 +25,7 @@ The investigator chooses the first check after metrics and gathers all five requ
 
 ## Record locally
 
-Start with the [milestone 4 outputs](../README.md#reproduce-milestone-4), the seed 61 demo database and the full Python environment. From the repository root run the following in PowerShell.
+Start with the [milestone 4 outputs](reproduce.md#reproduce-milestone-4), the seed 61 demo database and the full Python environment. From the repository root run the following in PowerShell.
 
 ```powershell
 uv sync --locked --all-extras
@@ -49,4 +49,4 @@ In a second terminal, run the pilot and review its failures before the test. Rec
 npm.cmd --prefix web run build
 ```
 
-Stop llama.cpp with Ctrl+C. [Replay locally](../README.md#reproduce-milestone-5) using the saved decisions. Even at temperature zero and seed 61, identical GPU prompts occasionally yielded different votes. Replay verifies prompt hashes and uses each attempt's ordered decisions. All 400 held-out reports matched with the model server stopped. The dashboard displays recorded timings. Keep the generated files, image pairs, database and private labels local.
+Stop llama.cpp with Ctrl+C. [Replay locally](reproduce.md#reproduce-milestone-5) using the saved decisions. Even at temperature zero and seed 61, identical GPU prompts occasionally yielded different votes. Replay verifies prompt hashes and uses each attempt's ordered decisions. All 400 held-out reports matched with the model server stopped. The dashboard displays recorded timings. Keep the generated files, image pairs, database and private labels local.

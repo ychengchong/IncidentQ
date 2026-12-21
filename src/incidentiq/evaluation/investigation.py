@@ -48,7 +48,9 @@ def summary(results: list[Row]) -> Row:
     return report
 
 
-async def run(test: bool, record: bool) -> None:
+async def run(test: bool, record: bool, blind_review: bool = False) -> None:
+    if test and blind_review:
+        raise ValueError("Reviewer experiment is development-only")
     logging.disable(logging.INFO)
     source = Path("artifacts/vision/predictions.json")
     cache = json.loads(source.read_text())
@@ -75,7 +77,9 @@ async def run(test: bool, record: bool) -> None:
         ]
     from incidentiq.investigation.model import Recorded
 
-    name = "benchmark" if test else "pilot"
+    name = "benchmark" if test else ("blind-pilot" if blind_review else "pilot")
+    if blind_review:
+        manifest["review"] = "observations-only"
     tapes = {}
     if not record:
         original = json.loads((ROOT / (name + ".json")).read_text())
@@ -108,10 +112,15 @@ async def run(test: bool, record: bool) -> None:
             images,
             signals,
         )
-        for method in METHODS if test else (*METHODS, "solo"):
+        for method in (
+            ("graph",) if blind_review else METHODS if test else (*METHODS, "solo")
+        ):
             prior = tapes.get((snap.run, method), {})
             outcome = await investigate(
-                snap, method, Local() if record else Recorded(prior["calls"])
+                snap,
+                method,
+                Local() if record else Recorded(prior["calls"]),
+                blind_review=blind_review,
             )
             if not record and (
                 outcome["calls"] != prior["calls"]
@@ -129,7 +138,10 @@ async def run(test: bool, record: bool) -> None:
         if not test or i % 10 == 9:
             print(
                 i + 1,
-                [r["report"]["cause"] for r in results[-(4 if test else 5) :]],
+                [
+                    r["report"]["cause"]
+                    for r in results[-(1 if blind_review else 4 if test else 5) :]
+                ],
                 flush=True,
             )
     stats = summary(results)
@@ -149,5 +161,6 @@ if __name__ == "__main__":
         "--record", action="store_true", help="Use the local loopback Qwen runtime"
     )
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--blind-review", action="store_true")
     args = parser.parse_args()
-    asyncio.run(run(args.test, args.record))
+    asyncio.run(run(args.test, args.record, args.blind_review))

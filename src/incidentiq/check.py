@@ -4,25 +4,19 @@ import argparse
 import sys
 from importlib import import_module
 
-BASE = ("pydantic", "pydantic_settings")
-VISION = ("PIL", "skimage", "numpy", "pandas", "sklearn", "matplotlib")
+BASE = ("pydantic",)
+VISION = ("PIL", "skimage", "numpy", "sklearn", "matplotlib")
 SERVICES = (
     "fastapi",
     "uvicorn",
-    "sqlalchemy",
     "psycopg",
-    "alembic",
     "langgraph",
     "langgraph.checkpoint.postgres",
-    "langchain_openai",
-    "openai",
+    "httpx",
     "mcp",
-    "pgvector",
     "opentelemetry.sdk",
     "opentelemetry.exporter.otlp.proto.http.trace_exporter",
-    "opentelemetry.instrumentation.fastapi",
     "prometheus_client",
-    "langfuse",
 )
 
 
@@ -42,7 +36,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("profile", choices=("base", "vision", "all"))
     profile = parser.parse_args(argv).profile
     if sys.version_info[:2] != (3, 12) or sys.maxsize <= 2**32:
-        parser.error("IncidentIQ requires 64-bit Python 3.12")
+        parser.error("IncidentQ requires 64-bit Python 3.12")
 
     modules: tuple[str, ...] = BASE
     if profile != "base":

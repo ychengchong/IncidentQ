@@ -1,0 +1,306 @@
+{
+  "title": "IncidentQ operations",
+  "uid": "incidentq",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Scrape health",
+      "id": 1,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"incidentq\"}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests / second",
+      "id": 2,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status) (rate(incidentq_request_seconds_count[2m]))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Handler p95 (s)",
+      "id": 3,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(le) (rate(incidentq_request_seconds_bucket[2m])))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Server errors / second",
+      "id": 4,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(incidentq_request_seconds_count{status=~\"5..\"}[2m]))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Recorded shifts with alerts",
+      "id": 5,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentiq_replay_alerted_shifts"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Recorded sharpness / reference",
+      "id": 6,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentiq_replay_sharpness_ratio"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Online prediction counts",
+      "id": 7,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentq_predictions_total"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Online mean confidence",
+      "id": 8,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentq_confidence_sum / incidentq_confidence_count"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Online inference p95 (s)",
+      "id": 9,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,rate(incidentq_inference_seconds_bucket[2m]))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Recorded graph outcomes",
+      "id": 10,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentq_investigation_seconds_count"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Mean graph replay time (s)",
+      "id": 11,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentq_investigation_seconds_sum / incidentq_investigation_seconds_count"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "MCP calls by tool and result",
+      "id": 12,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentq_tool_seconds_count"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Sandbox decisions and verification",
+      "id": 13,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentq_recovery_events"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Mean MCP time including retrieval (s)",
+      "id": 14,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "incidentq"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "incidentq_tool_seconds_sum / incidentq_tool_seconds_count"
+        }
+      ]
+    }
+  ]
+}

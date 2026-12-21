@@ -27,16 +27,16 @@ The [manifest](../pyproject.toml) lists every direct Python dependency and the [
 
 | Profile | Packages | Why they are here |
 |---|---|---|
-| Base | pydantic, pydantic-settings | Validate typed records and configuration |
+| Base | pydantic | Validate typed records and configuration |
 | Vision | torch 2.10.0, torchvision 0.25.0 | ResNet-18, transfer learning and telemetry autoencoder |
 | Vision | Pillow, scikit-image, NumPy | RGB crops, blur simulation, sharpness and HOG features |
-| Vision | pandas, scikit-learn, Matplotlib | Data audits, grouped splits, baselines, calibration and plots |
+| Vision | scikit-learn, Matplotlib | Data audits, grouped splits, baselines, calibration and plots |
 | API | FastAPI, uvicorn[standard] | Serve inspection and incident endpoints |
-| API | SQLAlchemy, psycopg[binary], Alembic | PostgreSQL access and migrations |
+| API | psycopg[binary] | PostgreSQL access and migrations |
 | Agent | langgraph, langgraph-checkpoint-postgres | Stateful investigation and checkpoint recovery |
-| Agent | langchain-openai, openai, mcp, pgvector | Model adapter, SDK, typed tools and vector search client |
-| Ops | opentelemetry-api, opentelemetry-sdk, opentelemetry-exporter-otlp-proto-http, opentelemetry-instrumentation-fastapi | Trace requests and export telemetry |
-| Ops | prometheus-client, langfuse | Metrics and model-call tracing |
+| Agent | httpx, mcp | Local model adapter and typed tools |
+| Ops | opentelemetry-api, opentelemetry-sdk, opentelemetry-exporter-otlp-proto-http | Trace requests and export telemetry |
+| Ops | prometheus-client | Bounded service metrics |
 | Dev, included by default | pytest, pytest-asyncio, httpx, Ruff, mypy | Tests, HTTP fixtures, lint, formatting and static types |
 
 Pillow and scikit-image cover the initial crop, blur and feature pipeline. Add OpenCV only when a measured requirement warrants it. The MCP SDK is constrained to the 1.x API. A major upgrade requires rerunning client/server contract tests.
@@ -47,7 +47,7 @@ Download [ElectroCom61 v2](https://data.mendeley.com/datasets/6scy6h8sjz/2). Pre
 
 The setup check uses random weights. A later training run using pretrained ResNet-18 will need a one-time weight download and a recorded checksum. CPU is enough for checks. For acceleration, choose a compatible build from the [PyTorch selector](https://pytorch.org/get-started/locally/) and test a separate training environment. The committed Linux and Windows indexes intentionally select CPU wheels.
 
-No environment file is needed for these checks. When implementing services, copy `.env.example` to `.env` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in Bash. These are proposed configuration names. Keep secrets on the server. Require explicit live mode and a positive cost limit for paid calls.
+No environment file is needed. See [deployment settings](deployment.md) for optional local overrides. All LLM calls are either recorded decisions or a local loopback model.
 
 ## External software
 
@@ -56,11 +56,11 @@ No environment file is needed for these checks. When implementing services, copy
 | 3 | Node.js 24 LTS, npm, React and TypeScript via Vite | Web client |
 | 3 | PostgreSQL 18 binaries | Isolated local replay database |
 | 7 | Docker Desktop with Compose | Service containers |
-| 4 | OpenTelemetry Collector, Prometheus, Grafana | Telemetry collection and service dashboards |
-| 5 | PostgreSQL pgvector extension and Langfuse or equivalent | Retrieval and model-call inspection |
+| 4 | Jaeger OTLP, Prometheus, Grafana | Telemetry collection and service dashboards |
+| 5 | PGlite with pgvector in web dependencies | Retrieval and model-call inspection |
 | 7 | kind and kubectl | Local Kubernetes smoke test |
 
-Python client packages do not install the corresponding servers. Follow the [milestone 3 setup](../README.md#run-the-local-shift-demo) for the React client and local PostgreSQL cluster. The helper checks PATH and then `PG_BIN`, which defaults to the PostgreSQL 18 bin directory on Windows. Keep the lockfile in `web/` with the client code.
+Python client packages do not install the corresponding servers. Follow the [milestone 3 setup](reproduce.md#run-the-local-shift-demo) for the React client and local PostgreSQL cluster. The helper checks PATH and then `PG_BIN`, which defaults to the PostgreSQL 18 bin directory on Windows. Keep the lockfile in `web/` with the client code.
 
 ## Troubleshooting
 

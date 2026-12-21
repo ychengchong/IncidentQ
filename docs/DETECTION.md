@@ -2,7 +2,7 @@
 
 **Keep the review-rate rule for the simulator.** It detected 73 of 75 fault shifts (97.3%) with a median delay of 20 simulated seconds. None of 25 healthy shifts raised an alert. The 162 cached validation crops all cleared the clean cutoff, so this experiment gives the rule unusually favorable conditions. Test normal review traffic on new development sessions before relying on the rule elsewhere.
 
-[Reproduce the run](../README.md#reproduce-milestone-4) · [Replay guide](REPLAY.md) · [Vision model](MODEL_CARD.md)
+[Reproduce the run](reproduce.md#reproduce-milestone-4) · [Replay guide](REPLAY.md) · [Vision model](MODEL_CARD.md)
 
 ## Held-out simulated shifts
 
@@ -35,4 +35,4 @@ Of 3,600 test windows, 414 had fewer than ten observations. In the two rule miss
 
 The recorded prediction cache SHA-256 was `097567fb2433aaaca813c4850cbd5281d78af44ff196f127c18c2b76f73b01b5`. Timing measurements on a fresh machine may differ. Local `scorecard.json` records misses, false alerts, failed injections, cutoffs and model version hashes. Per-seed folders contain the scaling parameters, learning curves, model files, raw window scores, residuals, eligibility and alert times. Keep private schedules and checkpoints outside Git.
 
-OpenTelemetry SDK spans use simulated completion times and the recorded or simulated duration. Each request includes a correlated structured log. The local PostgreSQL tables `telemetry_snapshots` and `detector_windows` retain sanitized observations and versioned scores. Content-addressed JSONL snapshots under `artifacts/telemetry/` include configuration changes and metrics. No remote exporter runs during replay. The Prometheus-format endpoint summarizes demo shifts only. Its peak backlog covers every request, whereas the chart samples the end of each window. No Grafana or Prometheus server is required or provisioned.
+OpenTelemetry SDK spans use simulated completion times and the recorded or simulated duration. Each request includes a correlated structured log. The local PostgreSQL tables `telemetry_snapshots` and `detector_windows` retain sanitized observations and versioned scores. Content-addressed JSONL snapshots under `artifacts/telemetry/` include configuration changes and metrics. No remote exporter runs during replay. The replay gauges aggregate all visible shifts. Online service metrics are separate. Its peak backlog covers every request, whereas the chart samples the end of each window. The optional [monitoring profile](deployment.md) provisions Prometheus, Grafana and Jaeger.

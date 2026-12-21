@@ -1,10 +1,13 @@
 """Persist isolated simulator records and read time-bounded PostgreSQL views."""
 
+import os
 from collections import defaultdict
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import psycopg
+from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 
 from incidentiq.detection.rules import diagnose
@@ -16,13 +19,25 @@ Row = dict[str, Any]
 DB = psycopg.Connection[Row]
 
 
+def connection_string() -> str:
+    password = (
+        Path(os.getenv("INCIDENTQ_PASSWORD_FILE", str(PASSWORD))).read_text().strip()
+    )
+    if not password:
+        raise ValueError("Database password file is empty")
+    return make_conninfo(
+        host=os.getenv("PGHOST", "127.0.0.1"),
+        port=int(os.getenv("PGPORT", str(PORT))),
+        user=os.getenv("PGUSER", "incidentiq"),
+        dbname=os.getenv("PGDATABASE", "postgres"),
+        password=password,
+        connect_timeout=3,
+    )
+
+
 def connect() -> DB:
     return psycopg.connect(
-        host="127.0.0.1",
-        port=PORT,
-        user="incidentiq",
-        dbname="postgres",
-        password=PASSWORD.read_text().strip(),
+        connection_string(),
         row_factory=dict_row,
         options="-c timezone=UTC",
         connect_timeout=3,

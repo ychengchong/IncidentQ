@@ -1,0 +1,80 @@
+name: Validate IncidentQ
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      INCIDENTIQ_TEST_DB: "1"
+      BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.15"
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: |
+          uv lock --check
+          uv sync --locked --all-extras
+          uv run --no-sync ruff format --check src tests scripts
+          uv run --no-sync ruff check src tests scripts
+          uv run --no-sync mypy src tests scripts
+          uv run --no-sync python -m incidentiq.check all
+      - run: |
+          npm --prefix web ci
+          npm --prefix web run lint
+          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Initialize loopback PostgreSQL and recorded shifts
+        run: |
+          uv run --no-sync python -m incidentiq.storage.local start
+          uv run --no-sync python -m incidentiq.seed
+          uv run --no-sync python -m incidentiq.seed
+          uv run --no-sync pytest -q --junitxml=results.xml
+          uv run --no-sync python -m incidentiq.evaluation.retrieval
+          uv run --no-sync python -m incidentiq.evaluation.recovery
+          uv run --no-sync python -m incidentiq.evaluation.release
+      - name: Type check, bundle and exercise both interfaces
+        run: |
+          npm --prefix web run build
+          (cd web && npx playwright install --with-deps chromium)
+          .venv/bin/uvicorn incidentiq.api.app:app --host 127.0.0.1 --port 8061 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python scripts/smoke.py
+          (cd web && npx playwright test --workers=1)
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-diagnostics
+          retention-days: 5
+          path: |
+            results.xml
+            web/test-results/**/*.png
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker compose --profile monitoring config --quiet
+          docker compose up --build -d --wait --wait-timeout 300
+          python3 scripts/smoke.py
+      - if: failure()
+        run: docker compose ps -a
+      - if: always()
+        run: docker compose down
+      - name: Local kind smoke
+        run: |
+          python3 scripts/kind.py create
+          python3 scripts/kind.py load
+          python3 scripts/kind.py deploy
+          python3 scripts/kind.py verify
+      - if: always()
+        run: python3 scripts/kind.py delete
