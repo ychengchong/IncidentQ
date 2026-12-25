@@ -50,7 +50,8 @@ def start() -> None:
                 "-l",
                 str(ROOT / "postgres.log"),
                 "-o",
-                f"-h 127.0.0.1 -p {PORT}",
+                # All clients use TCP. Linux runners cannot write /var/run/postgresql.
+                f"-h 127.0.0.1 -p {PORT} -c unix_socket_directories=",
                 "-w",
                 "start",
             ],

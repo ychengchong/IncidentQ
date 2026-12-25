@@ -31,12 +31,16 @@ jobs:
           npm --prefix web ci
           npm --prefix web run lint
           echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
-      - name: Initialize loopback PostgreSQL and recorded shifts
+      - name: Start loopback PostgreSQL
+        run: uv run --no-sync python -m incidentiq.storage.local start
+      - name: Seed recorded shifts and verify repeatability
         run: |
-          uv run --no-sync python -m incidentiq.storage.local start
           uv run --no-sync python -m incidentiq.seed
           uv run --no-sync python -m incidentiq.seed
-          uv run --no-sync pytest -q --junitxml=results.xml
+      - name: Run Python tests
+        run: uv run --no-sync pytest -q --junitxml=results.xml
+      - name: Verify frozen benchmarks
+        run: |
           uv run --no-sync python -m incidentiq.evaluation.retrieval
           uv run --no-sync python -m incidentiq.evaluation.recovery
           uv run --no-sync python -m incidentiq.evaluation.release
