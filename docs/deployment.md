@@ -1,6 +1,12 @@
 # Local deployment
 
-The Windows native setup and standalone demo have been exercised. Compose passed configuration parsing and the kind resources passed schema validation. Container startup, Kubernetes rollouts and hosted CI still require runtime verification. Keep these services on loopback.
+The native Windows setup, standalone demo, Docker Compose stack and local kind deployment passed local checks. Keep these services on loopback. Hosted CI and production deployments are outside this validation.
+
+## Local validation
+
+On 25 December 2026, Docker Desktop ran Linux containers with Engine 29.10.2 and Compose 5.8.1. The monitored stack passed the application smoke test and six Playwright tests. Grafana rendered the dashboard, Prometheus accepted all 14 queries, and Jaeger returned the R612 investigation with its MCP search span. Live model weights are optional and were excluded from this deployment test.
+
+With kind 0.33.0, Kubernetes 1.37.0 and kubectl 1.37.1, all four deployments passed readiness and the port-forwarded smoke test. An additional startup test held PostgreSQL offline. The API waited in its init container, then seeded successfully after the database returned. All four pods showed zero restarts in that test. On a resource-constrained laptop, finish building images before creating the cluster. The first concurrent attempt timed out during control-plane initialization.
 
 ## Static walkthrough
 
@@ -40,7 +46,10 @@ To enable monitoring, copy [.env.example](../.env.example) to an ignored .env an
 docker compose --profile monitoring up --build -d
 docker compose --profile monitoring ps
 python scripts/smoke.py
+python scripts/monitor.py
 ```
+
+Run the application smoke test first to generate a recorded R612 investigation. The monitoring check queries every provisioned panel expression, verifies scrape health and the three alerting shifts, and checks Jaeger for the investigation and runbook search. Panels for unused features can remain empty.
 
 Open [Grafana](http://127.0.0.1:3000/d/incidentq), [Prometheus](http://127.0.0.1:9090/targets) and [Jaeger](http://127.0.0.1:16686/). Grafana provides anonymous viewer access locally. Prometheus retains samples in a volume. Jaeger traces are ephemeral. The profile sends OTLP directly to Jaeger's collector. Without the endpoint variable the API exports no spans. See the [runbook](runbook.md).
 

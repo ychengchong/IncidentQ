@@ -60,16 +60,19 @@ jobs:
   containers:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
     steps:
       - uses: actions/checkout@v4
       - run: |
           docker compose --profile monitoring config --quiet
-          docker compose up --build -d --wait --wait-timeout 300
+          docker compose --profile monitoring up --build -d --wait --wait-timeout 300
           python3 scripts/smoke.py
+          python3 scripts/monitor.py
       - if: failure()
-        run: docker compose ps -a
+        run: docker compose --profile monitoring ps -a
       - if: always()
-        run: docker compose down
+        run: docker compose --profile monitoring down
       - name: Local kind smoke
         run: |
           python3 scripts/kind.py create

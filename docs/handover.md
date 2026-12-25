@@ -1,6 +1,6 @@
 # Engineering handover
 
-Candidate v0.7.0-rc.1 builds on the milestone 6 approval controller. Native execution and offline replay are verified on Windows. The release gate remains open until the container and cluster smoke tests pass.
+Candidate v0.7.0-rc.1 builds on the milestone 6 approval controller. Native execution, offline replay, Compose, monitoring and local kind smoke tests passed. See [validation details](deployment.md#local-validation). Confirm the hosted workflow on the revision selected for release.
 
 ## Release notes
 

@@ -96,7 +96,7 @@ uv run --no-sync python -m incidentiq.evaluation.release
 
 Set `INCIDENTIQ_TEST_DB=1` in the test environment for database coverage. See [browser tests](docs/demo.md), [training and reproduction](docs/reproduce.md) and [setup profiles](docs/SETUP.md).
 
-**Deployment status** — Milestones 1–6 are implemented. Milestone 7 is a release candidate. Native startup and replay have been tested. Compose and kind passed configuration checks only. With Docker installed, stop the native server and run `docker compose up --build`. See [deployment and monitoring](docs/deployment.md) for the local cluster, optional dashboards and CI.
+**Deployment status** — All seven milestones have passed local validation. The same application smoke test passed on Windows, Docker Compose and a local kind cluster. With Docker running, stop the native server and run `docker compose up --build`. See [deployment and monitoring](docs/deployment.md) for the optional Grafana dashboard, Prometheus checks and Jaeger traces.
 
 ## Repository map
 

@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 COPY --from=build /app/.venv .venv
 COPY fixtures fixtures
 COPY runbooks runbooks
+RUN groupadd --gid 10001 incidentq && useradd --uid 10001 --gid 10001 --home-dir /app/artifacts --no-create-home --no-log-init incidentq
 USER 10001:10001
 EXPOSE 8061
 HEALTHCHECK --start-period=90s --interval=15s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8061/readyz',timeout=3)"

@@ -95,6 +95,14 @@ spec:
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 45
       securityContext: {fsGroup: 10001}
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:17-bookworm
+          securityContext: {runAsNonRoot: true, runAsUser: 999}
+          command: ["sh", "-ec", "until pg_isready -h db -U incidentiq -d incidentq; do sleep 2; done"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
       containers:
         - name: api
           image: incidentq-api:local
